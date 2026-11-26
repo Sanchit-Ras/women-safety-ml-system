@@ -7,7 +7,7 @@ import openpyxl
 import pandas as pd
 import pytest
 
-from agents import lineage, loaders, orchestrator, panel, rebase, resolver, store, validator
+from agents import flags, lineage, loaders, orchestrator, panel, rebase, resolver, store, validator
 from data_ingestion import crosswalk
 
 ERA_A_HEADER = ["", "STATE/UT", "DISTRICT", "Year", *crosswalk.ERA_A_DEFINITIONS]
@@ -202,7 +202,8 @@ def test_validator_marks_every_rule_and_never_changes_a_count(world):
     assert record(conn, district="MYSTERY", year=2001)["validation_status"] == "pending"
     assert {r["validation_status"] for r in conn.execute("SELECT validation_status FROM records WHERE district = 'RAILWAYS'")} == {"escalated"}
     spike = [v for row in conn.execute("SELECT violations_json FROM escalations") for v in json.loads(row[0]) if v["rule"] == "spike"]
-    assert spike == [{"rule": "spike", "field": "rape", "message": "500 in 2004 vs a median of 11.5 over the unit's other years"}]
+    assert spike == [{"rule": "spike", "field": "rape", "value": 500, "usual": 11.5,
+                      "message": "500 in 2004 vs a median of 11.5 over the unit's other years"}]
     assert validator.validate(conn)["escalations_queued"] == 0                                    # a second pass queues nothing twice
 
 
@@ -220,7 +221,7 @@ def test_build_produces_the_panel_the_parquet_file_and_a_trace_and_is_a_no_op_wh
     steps = [json.loads(l)["step"] for l in open(out["trace"], encoding="utf-8")]
     assert steps == ["inputs", "wipe_derived", "crosswalk_apply", "unit_map_apply", "lineage_apply", "raw_rows:2001_2014", "raw_rows:2015",
                      "raw_rows:2016", "raw_rows:2017_plus", "records:2001_2014", "records:2015", "records:2016", "records:2017_plus",
-                     "validate", "panel", "rebase"]
+                     "validate", "panel", "rebase", "flags"]
     first = json.loads(open(out["trace"], encoding="utf-8").readline())
     assert set(first["result"]["files"]) == {"raw:2001_2014", "raw:2015", "raw:2016", "raw:2017_plus", "csv:crosswalk", "csv:column_fixes",
                                              "csv:unit_map", "csv:lineage", "csv:split_weights"}   # the repo's split weights: its rows name no fixture edge
@@ -234,6 +235,20 @@ def test_build_produces_the_panel_the_parquet_file_and_a_trace_and_is_a_no_op_wh
     assert conn.execute("SELECT COUNT(*) FROM panel_observed").fetchone()[0] == 12
     assert conn.execute("SELECT COUNT(*) FROM panel_rebased").fetchone()[0] == 19
     assert conn.execute("SELECT COUNT(*) FROM district_lineage").fetchone()[0] == 1
+
+
+def test_build_writes_the_flags_file_beside_the_panel_it_was_asked_to_write(world):
+    out = run_build(world)
+    f = flags.read(world["tmp"] / "panel_flags.csv")                           # beside the fixture's panel, never the repo's file
+    assert out["flags"] == {"rows": 2, "by_rule": {"missing_year": 1, "spike": 1}, "district_years": 2, "doubtful_district_years": 2,
+                            "file": str(world["tmp"] / "panel_flags.csv")}
+    spike, gone = f.iloc[0], f.iloc[1]
+    # the unit is followed across files: the workbook's 2015 row (rape 40) joins the 2001-05 rows, so the usual is 12, not 11.5
+    assert (spike["district_code"], spike["year"], spike["rule"], spike["category"], spike["value"], spike["usual"]) == (502, 2004, "spike", "rape", 500, 12)
+    assert spike["message"] == "police unit ANANTAPUR: 500 in 2004 vs a median of 12 over the unit's other years" and spike["doubtful"] == 1
+    assert (gone["district_code"], gone["year"], gone["rule"], gone["doubtful"]) == (504, 2017, "missing_year", 1)   # not filed, not pooled
+    assert flags.doubtful_years(f) == {502: {2004}, 504: {2017}}
+    assert world["conn"].execute("SELECT rape FROM records WHERE district = 'ANANTAPUR' AND year = 2004").fetchone()[0] == 500   # a flag changes no count
 
 
 def test_build_rebases_the_panel_on_the_verified_lineage_and_marks_every_estimate(world):

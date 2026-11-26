@@ -14,6 +14,7 @@ const COLUMNS = {
   insult_to_modesty: "Cases registered: Insult to the modesty of women. From 2017 this includes sexual harassment of girls registered under the POCSO Act",
   total: "The sum of the seven offence columns",
   how_counted: "filed: as NCRB published it. adjusted: the filed number minus the part that is today another district. estimated: a share of the district it was part of then, by its share of that district's crimes",
+  in_doubt: "yes: NCRB's file gives reason to doubt this year's number (a police unit's count far from its usual, or a year copied from the one before), so work out no percentage from it. For an estimated year, the doubt is about the district it was part of then",
 };
 
 const ENDPOINTS = [
@@ -39,6 +40,7 @@ export default function Data() {
   const [first, last] = m ? m.data_years : [2001, 2022];
   const years = `${first}–${last}`;
   const example = snap?.district["671"]?.summary.long;
+  const doubt = m?.doubt;
   useTitle("The data: crimes against women in India, by district, 2001–2022");
 
   return (
@@ -117,9 +119,20 @@ export default function Data() {
               rose 28% in that one year). Compare 2001 with 2022, or 2017 with 2022; read a rise between 2016 and 2017 with care.</li>
             <li>Estimated years are estimates. For comparisons, prefer years marked "filed": from 2017 almost every district
               has them.</li>
-            <li>2015 comes from NCRB's own workbook; it adds up to slightly less than NCRB's national figures, because the
-              district tables leave out a few state-level units. Those units, and a few others before 2016 that belong to no
-              district, are not in this table.</li>
+            {doubt && (
+              <li>
+                Some years in NCRB's files are plainly incomplete: a police unit's count for one offence is more than ten times,
+                or less than a tenth of, its usual. When the cases in question are at least {Math.round(doubt.share * 100)}% of a
+                district's total, this site does not work out a percentage from that year ({num(doubt.district_years)}{" "}
+                district-years); the district's page says which year and why, and the table above still carries the number as
+                filed.
+                {doubt.missing.length > 0 && <> No row at all: {doubt.missing.map((g) => `${g.name} ${g.year}`).join(", ")}.</>}
+                {doubt.repeated.length > 0 && <> A copy of the year before: {doubt.repeated.map((g) => `${g.state} ${g.year}`).join(", ")}.</>}
+              </li>
+            )}
+            <li>2015 comes from NCRB's own workbook; it adds up to slightly less than NCRB's national figures, most likely
+              because it has no row for Gaya (Bihar). Police units that belong to no district (railway police and crime
+              branches, before 2016) are not in this table.</li>
           </ul>
         </Section>
 

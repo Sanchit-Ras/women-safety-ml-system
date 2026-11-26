@@ -8,7 +8,8 @@ Order, each step rerunnable:
   2. registry: states, districts (plus the map-only codes), circles from the 2016+ files;
   3. crosswalk, unit map and lineage: verified rows from the three CSVs;
   4. raw rows for the four eras; 5. records for the four eras; 6. validate; 7. panel; 8. re-basing
-     (panel_rebased, the parquet file, the share-gated stable units and two reports).
+     (panel_rebased, the parquet file, the share-gated stable units and two reports); 9. flags: the
+     district-years the files give reason to doubt (data/panel_flags.csv, read by the site's export).
 
 The trace (``data/traces/<run_id>.jsonl``, also copied to ``latest.jsonl``) has one line per step with
 what went in (file hashes), what came out (counts) and how long it took. It is the record of a run:
@@ -24,7 +25,7 @@ import shutil
 import time
 from pathlib import Path
 
-from agents import lineage, loaders, panel, rebase, store, validator
+from agents import flags, lineage, loaders, panel, rebase, store, validator
 from agents import resolver
 from data_ingestion import crosswalk
 from data_ingestion.crosswalk import ERA_FILES
@@ -70,9 +71,12 @@ def wipe_derived(conn) -> dict:
 
 def build(conn, *, fixes: str = "verified", registry: bool = True, raw_files: dict | None = None,
           csv_paths: dict | None = None, trace_dir: Path = TRACES_DIR, parquet_path: Path | None = None,
-          registry_dict: dict | None = None, rebase_paths: dict | None = None) -> dict:
+          registry_dict: dict | None = None, rebase_paths: dict | None = None, flags_path: Path | None = None) -> dict:
     """Build the observed and re-based panels. ``raw_files``/``csv_paths``/``registry_dict``/``rebase_paths``
-    exist so tests can run the whole chain on fixture files; the CLI uses the repo's data."""
+    exist so tests can run the whole chain on fixture files; the CLI uses the repo's data. The flags file goes beside
+    the observed panel when that is written somewhere else, so a test or the gate never writes over the committed one."""
+    if flags_path is None and parquet_path is not None:
+        flags_path = Path(parquet_path).parent / flags.PATH.name
     raw_files = {**ERA_FILES, **(raw_files or {})}
     paths = {"crosswalk": crosswalk.CSV_PATH, "column_fixes": crosswalk.FIXES_PATH, "unit_map": resolver.CSV_PATH,
              "lineage": lineage.CSV_PATH, "split_weights": rebase.WEIGHTS_PATH, **(csv_paths or {})}
@@ -97,8 +101,9 @@ def build(conn, *, fixes: str = "verified", registry: bool = True, raw_files: di
     trace.run("validate", lambda: validator.validate(conn))
     result = trace.run("panel", lambda: panel.build_panel(conn, parquet_path))
     rebased = trace.run("rebase", lambda: rebase.build_rebased(conn, **{"weights_path": paths["split_weights"], **(rebase_paths or {})}))
+    flagged = trace.run("flags", lambda: flags.build_flags(conn, flags_path))
     shutil.copyfile(trace.path, Path(trace_dir) / "latest.jsonl")
-    return {"run_id": run_id, "trace": str(trace.path), "steps": len(trace.lines), "panel": result, "rebased": rebased}
+    return {"run_id": run_id, "trace": str(trace.path), "steps": len(trace.lines), "panel": result, "rebased": rebased, "flags": flagged}
 
 
 def main(argv: list[str] | None = None) -> None:

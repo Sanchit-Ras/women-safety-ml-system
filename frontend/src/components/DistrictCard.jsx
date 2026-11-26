@@ -15,7 +15,11 @@ function Trend({ d, t, w, title }) {
   return (
     <div className="border-t border-slate-100 pt-4 space-y-2">
       <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
-        {later ? `Since ${t.from_year}, its first year with today's borders` : `${title}, ${t.from_year} to ${t.to_year}`}
+        {!later
+          ? `${title}, ${t.from_year} to ${t.to_year}`
+          : t.begins === "doubt"
+            ? `Since ${t.from_year}: NCRB's ${w.from_year} figure is in doubt (see the notes below)`
+            : `Since ${t.from_year}, its first year with today's borders`}
       </p>
       {area && (
         <p className="text-sm text-slate-600">
@@ -48,8 +52,8 @@ function Trends({ d, meta }) {
   if (!long && !recent) {
     return (
       <p className="text-slate-600 border-t border-slate-100 pt-4">
-        No fair comparison over time: {d.name} has no two years counted with today's borders (its borders changed recently,
-        or a year is missing). The chart and the notes below show what is known.
+        No fair comparison over time: {d.name} has no two years that can be compared (its borders changed recently, a
+        year is missing, or NCRB's figure for a year is in doubt). The chart and the notes below show what is known.
       </p>
     );
   }

@@ -85,7 +85,7 @@ flowchart LR
 | Watch list: fastest-growing districts, compared with similar-sized ones | **25%** right vs 10% by guessing (**2.5×**) | [model comparison](ml/reports/2026-10-31_bakeoff.md) |
 | Size of next year's change | not forecastable: no method beat "no change" | [model comparison](ml/reports/2026-10-31_bakeoff.md) |
 | LangGraph vs hand-built | same answers (92%); 14 vs 35 lines; +21 packages | [framework report](evals/reports/2026-11-01_frameworks.md) |
-| Checks on every push | 4 jobs; the eval gate alone runs 10 checks | [workflow](.github/workflows/evals.yml) |
+| Checks on every push | 4 jobs; the eval gate alone runs 11 checks | [workflow](.github/workflows/evals.yml) |
 
 ## What's inside
 
@@ -117,7 +117,10 @@ Four formats (a 2001–2014 CSV, the 2015 Excel workbook, 2016, 2017–2022) bec
 each traceable to its source row. District history (splits, renames, districts reported together) is recorded as
 reviewable data, and re-basing estimates each new district's past from measured crime shares, with map area as a
 fallback. Every decision a person made lives in a CSV that the pipeline never overwrites. The build is reproducible:
-the gate rebuilds the panels from scratch and compares them with the committed ones.
+the gate rebuilds the panels from scratch and compares them with the committed ones. Years the files themselves give
+reason to doubt (a count ten times its usual or a tenth of it, a missing row, a year copied from the one before) are
+listed with their evidence in [data/panel_flags.csv](data/panel_flags.csv); no count is changed, and the site works
+out no percentage from such a year ([agents/flags.py](agents/flags.py)).
 Code: [data_ingestion/](data_ingestion/), [agents/rebase.py](agents/rebase.py),
 report: [re-basing](data/reports/2026-10-18_rebasing.md).
 
@@ -214,7 +217,7 @@ evals/           answer keys, metrics, reports, the CI gate, the live check, the
 ml/              the unit panel, the model comparison, batch scoring
 backend/         the FastAPI service
 frontend/        the React app
-tests/           225 pipeline tests (the API's tests are in backend/tests)
+tests/           234 pipeline tests (the API's tests are in backend/tests)
 ```
 
 ## Author

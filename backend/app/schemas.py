@@ -45,12 +45,15 @@ class Peer(BaseModel):
 class Trend(BaseModel):
     """Reported cases in the first and the latest year of the comparison, and the change, beside the state's and India's
     change over the same years. Scope 'area': the district's own numbers are not as filed in both years, so these are
-    the combined numbers of the districts it is assessed with (unit_members). A from_year later than the usual one: the
-    first year the district was counted with today's borders. Band: the change's range, as listed in
-    /model-info under trends (for example "+50% to +150%"), or "too few cases" for a fair percentage."""
+    the combined numbers of the districts it is assessed with (unit_members). Begins says why the comparison starts in
+    from_year: 'window' (the usual first year), 'borders' (later: the first year the district was counted with today's
+    borders) or 'doubt' (later: NCRB's figure for the usual first year is in doubt; the district's notes say why).
+    No percentage rests on a doubtful year: /model-info lists the rule under doubt. Band: the change's range, as
+    listed in /model-info under trends (for example "+50% to +150%"), or "too few cases" for a fair percentage."""
     scope: Literal["district", "area"]
     from_year: int
     to_year: int
+    begins: Literal["window", "borders", "doubt"]
     from_total: float
     to_total: float
     change: Optional[float]

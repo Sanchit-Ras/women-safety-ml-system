@@ -1,0 +1,441 @@
+district_code,year,rule,category,value,usual,doubtful,message
+36,2003,spike,insult_to_modesty,175,17,1,police unit LUDHIANA: 175 in 2003 vs a median of 17 over the unit's other years
+50,2014,collapse,cruelty_by_husband,0,102.5,1,police unit Haridwar: 0 in 2014 vs a median of 102.5 over the unit's other years
+56,2004,collapse,kidnapping_abduction,0,61,1,police unit UDHAMSINGH NAGAR: 0 in 2004 vs a median of 61 over the unit's other years
+56,2005,collapse,kidnapping_abduction,1,61,1,police unit UDHAMSINGH NAGAR: 1 in 2005 vs a median of 61 over the unit's other years
+60,2002,spike,insult_to_modesty,1122,81,1,police unit FARIDABAD: 1122 in 2002 vs a median of 81 over the unit's other years
+60,2003,spike,insult_to_modesty,980,81,1,police unit FARIDABAD: 980 in 2003 vs a median of 81 over the unit's other years
+60,2007,collapse,insult_to_modesty,0,90.5,1,police unit FARIDABAD: 0 in 2007 vs a median of 90.5 over the unit's other years
+60,2009,collapse,insult_to_modesty,4,90.5,1,police unit FARIDABAD: 4 in 2009 vs a median of 90.5 over the unit's other years
+60,2015,collapse,insult_to_modesty,0,90.5,0,police unit Faridabad: 0 in 2015 vs a median of 90.5 over the unit's other years
+67,2013,spike,kidnapping_abduction,218,19.5,1,police unit KARNAL: 218 in 2013 vs a median of 19.5 over the unit's other years
+67,2015,spike,kidnapping_abduction,248,19.5,1,police unit Karnal: 248 in 2015 vs a median of 19.5 over the unit's other years
+70,2003,spike,insult_to_modesty,83,1,1,police unit PANCHKULA: 83 in 2003 vs a median of 1 over the unit's other years
+72,2013,spike,insult_to_modesty,52,1,1,police unit REWARI: 52 in 2013 vs a median of 1 over the unit's other years
+73,2015,spike,kidnapping_abduction,277,19,1,police unit Rohtak: 277 in 2015 vs a median of 19 over the unit's other years
+77,2001,collapse,cruelty_by_husband,2,59.5,1,police unit CENTRAL: 2 in 2001 vs a median of 59.5 over the unit's other years
+78,2002,collapse,cruelty_by_husband,16,196,1,police unit EAST: 16 in 2002 vs a median of 196 over the unit's other years
+78,2015,spike,insult_to_modesty,214,15,1,police unit East: 214 in 2015 vs a median of 15 over the unit's other years
+80,2002,collapse,cruelty_by_husband,4,83.5,1,police unit NORTH: 4 in 2002 vs a median of 83.5 over the unit's other years
+81,2001,collapse,cruelty_by_husband,8,128,1,police unit NORTH EAST: 8 in 2001 vs a median of 128 over the unit's other years
+82,2001,collapse,cruelty_by_husband,22,267,1,police unit NORTH WEST: 22 in 2001 vs a median of 267 over the unit's other years
+82,2002,collapse,cruelty_by_husband,20,267,1,police unit NORTH WEST: 20 in 2002 vs a median of 267 over the unit's other years
+82,2003,spike,cruelty_by_husband,290,22,1,police unit NORTH WEST: 290 in 2003 vs a median of 22 over the unit's other years
+82,2004,spike,cruelty_by_husband,267,22,1,police unit NORTH WEST: 267 in 2004 vs a median of 22 over the unit's other years
+82,2013,spike,insult_to_modesty,155,10.5,0,police unit OUTER: 155 in 2013 vs a median of 10.5 over the unit's other years
+82,2014,spike,insult_to_modesty,146,10.5,0,police unit Outer: 146 in 2014 vs a median of 10.5 over the unit's other years
+82,2015,spike,insult_to_modesty,180,10.5,0,police unit Outer: 180 in 2015 vs a median of 10.5 over the unit's other years
+83,2014,spike,insult_to_modesty,665,31.5,1,police unit South: 665 in 2014 vs a median of 31.5 over the unit's other years
+83,2015,spike,assault_on_women,1183,92.5,1,police unit South: 1183 in 2015 vs a median of 92.5 over the unit's other years
+83,2015,spike,insult_to_modesty,520,31.5,1,police unit South: 520 in 2015 vs a median of 31.5 over the unit's other years
+85,2001,collapse,cruelty_by_husband,22,243.5,1,police unit WEST: 22 in 2001 vs a median of 243.5 over the unit's other years
+85,2002,collapse,cruelty_by_husband,16,243.5,1,police unit WEST: 16 in 2002 vs a median of 243.5 over the unit's other years
+85,2013,spike,insult_to_modesty,94,7.5,0,police unit WEST: 94 in 2013 vs a median of 7.5 over the unit's other years
+85,2015,spike,insult_to_modesty,102,7.5,0,police unit West: 102 in 2015 vs a median of 7.5 over the unit's other years
+107,2012,collapse,cruelty_by_husband,5,168,1,police unit JODHPUR WEST: 5 in 2012 vs a median of 168 over the unit's other years
+118,2010,collapse,insult_to_modesty,0,83.5,0,police unit AGRA: 0 in 2010 vs a median of 83.5 over the unit's other years
+118,2011,collapse,insult_to_modesty,0,83.5,0,police unit AGRA: 0 in 2011 vs a median of 83.5 over the unit's other years
+118,2012,collapse,insult_to_modesty,0,83.5,0,police unit AGRA: 0 in 2012 vs a median of 83.5 over the unit's other years
+118,2013,collapse,insult_to_modesty,0,83.5,0,police unit AGRA: 0 in 2013 vs a median of 83.5 over the unit's other years
+118,2014,collapse,insult_to_modesty,0,83.5,0,police unit Agra: 0 in 2014 vs a median of 83.5 over the unit's other years
+118,2015,collapse,insult_to_modesty,0,83.5,0,police unit Agra: 0 in 2015 vs a median of 83.5 over the unit's other years
+121,2013,collapse,cruelty_by_husband,4,79,1,police unit AMBEDKAR NAGAR: 4 in 2013 vs a median of 79 over the unit's other years
+121,2016,collapse,cruelty_by_husband,6,79,1,police unit Ambedkar Nagar: 6 in 2016 vs a median of 79 over the unit's other years
+121,2021,collapse,kidnapping_abduction,7,102.5,1,police unit Ambedkar Nagar: 7 in 2021 vs a median of 102.5 over the unit's other years
+123,2015,collapse,cruelty_by_husband,0,82,1,police unit Azamgarh: 0 in 2015 vs a median of 82 over the unit's other years
+125,2003,spike,insult_to_modesty,271,11.5,1,police unit BAHRAICH: 271 in 2003 vs a median of 11.5 over the unit's other years
+126,2020,collapse,cruelty_by_husband,4,104,1,police unit Ballia: 4 in 2020 vs a median of 104 over the unit's other years
+129,2015,collapse,cruelty_by_husband,3,97.5,1,police unit Barabanki: 3 in 2015 vs a median of 97.5 over the unit's other years
+129,2020,collapse,cruelty_by_husband,9,136.5,1,police unit Barabanki: 9 in 2020 vs a median of 136.5 over the unit's other years
+129,2021,collapse,cruelty_by_husband,13,136.5,1,police unit Barabanki: 13 in 2021 vs a median of 136.5 over the unit's other years
+130,2010,collapse,insult_to_modesty,0,59,0,police unit BAREILLY: 0 in 2010 vs a median of 59 over the unit's other years
+130,2011,collapse,insult_to_modesty,0,59,0,police unit BAREILLY: 0 in 2011 vs a median of 59 over the unit's other years
+130,2012,collapse,insult_to_modesty,0,59,0,police unit BAREILLY: 0 in 2012 vs a median of 59 over the unit's other years
+130,2013,collapse,insult_to_modesty,0,59,0,police unit BAREILLY: 0 in 2013 vs a median of 59 over the unit's other years
+130,2014,collapse,insult_to_modesty,0,59,0,police unit Bareilly: 0 in 2014 vs a median of 59 over the unit's other years
+130,2015,collapse,insult_to_modesty,0,59,0,police unit Bareilly: 0 in 2015 vs a median of 59 over the unit's other years
+130,2017,collapse,cruelty_by_husband,0,544.5,1,police unit Bareilly: 0 in 2017 vs a median of 544.5 over the unit's other years
+130,2018,collapse,cruelty_by_husband,42,544.5,1,police unit Bareilly: 42 in 2018 vs a median of 544.5 over the unit's other years
+131,2003,spike,insult_to_modesty,161,6,1,police unit BASTI: 161 in 2003 vs a median of 6 over the unit's other years
+131,2016,collapse,cruelty_by_husband,0,67,1,police unit Basti: 0 in 2016 vs a median of 67 over the unit's other years
+131,2017,spike,cruelty_by_husband,159,0,1,police unit Basti: 159 in 2017 vs a median of 0 over the unit's other years
+131,2018,spike,cruelty_by_husband,137,0,1,police unit Basti: 137 in 2018 vs a median of 0 over the unit's other years
+131,2019,spike,cruelty_by_husband,134,0,1,police unit Basti: 134 in 2019 vs a median of 0 over the unit's other years
+131,2020,collapse,cruelty_by_husband,0,67,1,police unit Basti: 0 in 2020 vs a median of 67 over the unit's other years
+131,2020,collapse,kidnapping_abduction,0,140,1,police unit Basti: 0 in 2020 vs a median of 140 over the unit's other years
+131,2021,collapse,cruelty_by_husband,0,67,1,police unit Basti: 0 in 2021 vs a median of 67 over the unit's other years
+131,2022,collapse,cruelty_by_husband,0,67,1,police unit Basti: 0 in 2022 vs a median of 67 over the unit's other years
+132,2013,collapse,cruelty_by_husband,6,172,1,police unit BIJNOR: 6 in 2013 vs a median of 172 over the unit's other years
+132,2014,collapse,cruelty_by_husband,0,172,1,police unit Bijnor: 0 in 2014 vs a median of 172 over the unit's other years
+133,2003,spike,insult_to_modesty,89,8,1,police unit BADAUN: 89 in 2003 vs a median of 8 over the unit's other years
+134,2010,collapse,insult_to_modesty,0,86,1,police unit BULANDSHAHAR: 0 in 2010 vs a median of 86 over the unit's other years
+134,2011,collapse,insult_to_modesty,0,86,1,police unit BULANDSHAHAR: 0 in 2011 vs a median of 86 over the unit's other years
+134,2012,collapse,insult_to_modesty,2,86,1,police unit BULANDSHAHAR: 2 in 2012 vs a median of 86 over the unit's other years
+134,2013,collapse,insult_to_modesty,2,86,0,police unit BULANDSHAHAR: 2 in 2013 vs a median of 86 over the unit's other years
+134,2014,collapse,cruelty_by_husband,0,173,1,police unit Bulandshahar: 0 in 2014 vs a median of 173 over the unit's other years
+134,2014,collapse,insult_to_modesty,1,86,1,police unit Bulandshahar: 1 in 2014 vs a median of 86 over the unit's other years
+134,2015,collapse,cruelty_by_husband,2,173,1,police unit Bulandshahar: 2 in 2015 vs a median of 173 over the unit's other years
+134,2015,collapse,insult_to_modesty,0,86,1,police unit Bulandshahar: 0 in 2015 vs a median of 86 over the unit's other years
+135,2005,spike,insult_to_modesty,50,2.5,1,police unit CHANDOLI: 50 in 2005 vs a median of 2.5 over the unit's other years
+135,2014,spike,assault_on_women,92,7.5,1,police unit Chandoli: 92 in 2014 vs a median of 7.5 over the unit's other years
+135,2017,collapse,cruelty_by_husband,8,90.5,1,police unit Chandoli: 8 in 2017 vs a median of 90.5 over the unit's other years
+137,2020,collapse,kidnapping_abduction,0,139,1,police unit Deoria: 0 in 2020 vs a median of 139 over the unit's other years
+137,2021,collapse,kidnapping_abduction,0,139,1,police unit Deoria: 0 in 2021 vs a median of 139 over the unit's other years
+137,2022,collapse,kidnapping_abduction,0,139,1,police unit Deoria: 0 in 2022 vs a median of 139 over the unit's other years
+141,2002,collapse,cruelty_by_husband,0,60,1,police unit FATEHGARH: 0 in 2002 vs a median of 60 over the unit's other years
+141,2003,spike,insult_to_modesty,68,5.5,1,police unit FATEHGARH: 68 in 2003 vs a median of 5.5 over the unit's other years
+141,2008,spike,insult_to_modesty,56,5.5,1,police unit FATEHGARH: 56 in 2008 vs a median of 5.5 over the unit's other years
+144,2015,collapse,cruelty_by_husband,0,70.5,1,police unit Gautambudh Nagar: 0 in 2015 vs a median of 70.5 over the unit's other years
+145,2010,collapse,insult_to_modesty,0,84,0,police unit GHAZIABAD: 0 in 2010 vs a median of 84 over the unit's other years
+145,2011,collapse,insult_to_modesty,0,84,1,police unit GHAZIABAD: 0 in 2011 vs a median of 84 over the unit's other years
+145,2012,collapse,insult_to_modesty,0,84,1,police unit GHAZIABAD: 0 in 2012 vs a median of 84 over the unit's other years
+145,2013,collapse,insult_to_modesty,0,84,0,police unit GHAZIABAD: 0 in 2013 vs a median of 84 over the unit's other years
+145,2014,collapse,insult_to_modesty,3,84,0,police unit Ghaziabad: 3 in 2014 vs a median of 84 over the unit's other years
+145,2015,collapse,insult_to_modesty,0,84,0,police unit Ghaziabad: 0 in 2015 vs a median of 84 over the unit's other years
+147,2003,spike,insult_to_modesty,215,9.5,1,police unit GONDA: 215 in 2003 vs a median of 9.5 over the unit's other years
+148,2016,collapse,cruelty_by_husband,0,215,1,police unit Gorakhpur: 0 in 2016 vs a median of 215 over the unit's other years
+148,2017,collapse,cruelty_by_husband,0,215,1,police unit Gorakhpur: 0 in 2017 vs a median of 215 over the unit's other years
+148,2019,spike,cruelty_by_husband,480,28,1,police unit Gorakhpur: 480 in 2019 vs a median of 28 over the unit's other years
+148,2020,collapse,cruelty_by_husband,0,215,1,police unit Gorakhpur: 0 in 2020 vs a median of 215 over the unit's other years
+148,2021,spike,cruelty_by_husband,374,28,1,police unit Gorakhpur: 374 in 2021 vs a median of 28 over the unit's other years
+148,2022,spike,cruelty_by_husband,664,28,1,police unit Gorakhpur: 664 in 2022 vs a median of 28 over the unit's other years
+150,2017,spike,insult_to_modesty,60,0,0,police unit Hardoi: 60 in 2017 vs a median of 0 over the unit's other years
+152,2016,collapse,cruelty_by_husband,0,151,1,police unit Jaunpur: 0 in 2016 vs a median of 151 over the unit's other years
+153,2003,spike,insult_to_modesty,209,16.5,1,police unit JHANSI: 209 in 2003 vs a median of 16.5 over the unit's other years
+154,2017,collapse,cruelty_by_husband,0,196,1,police unit Amroha: 0 in 2017 vs a median of 196 over the unit's other years
+154,2022,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+155,2018,collapse,cruelty_by_husband,0,163.5,1,police unit Kannauj: 0 in 2018 vs a median of 163.5 over the unit's other years
+156,2021,collapse,kidnapping_abduction,0,177,1,police unit Kanpur Dehat: 0 in 2021 vs a median of 177 over the unit's other years
+157,2010,collapse,insult_to_modesty,7,156,1,police unit KANPUR NAGAR: 7 in 2010 vs a median of 156 over the unit's other years
+157,2011,collapse,insult_to_modesty,2,156,1,police unit KANPUR NAGAR: 2 in 2011 vs a median of 156 over the unit's other years
+157,2012,collapse,insult_to_modesty,0,156,1,police unit KANPUR NAGAR: 0 in 2012 vs a median of 156 over the unit's other years
+157,2013,collapse,insult_to_modesty,0,156,1,police unit KANPUR NAGAR: 0 in 2013 vs a median of 156 over the unit's other years
+157,2014,collapse,insult_to_modesty,1,156,0,police unit Kanpur Nagar: 1 in 2014 vs a median of 156 over the unit's other years
+157,2015,collapse,insult_to_modesty,0,156,1,police unit Kanpur Nagar: 0 in 2015 vs a median of 156 over the unit's other years
+158,2003,collapse,cruelty_by_husband,5,52.5,1,police unit KAUSHAMBI: 5 in 2003 vs a median of 52.5 over the unit's other years
+159,2003,spike,insult_to_modesty,213,19,1,police unit KHIRI: 213 in 2003 vs a median of 19 over the unit's other years
+160,2003,spike,insult_to_modesty,97,5.5,1,police unit KUSHI NAGAR: 97 in 2003 vs a median of 5.5 over the unit's other years
+160,2007,spike,insult_to_modesty,60,5.5,1,police unit KUSHI NAGAR: 60 in 2007 vs a median of 5.5 over the unit's other years
+162,2010,collapse,insult_to_modesty,0,150,0,police unit LUCKNOW: 0 in 2010 vs a median of 150 over the unit's other years
+162,2011,collapse,insult_to_modesty,0,150,1,police unit LUCKNOW: 0 in 2011 vs a median of 150 over the unit's other years
+162,2012,collapse,insult_to_modesty,2,150,1,police unit LUCKNOW: 2 in 2012 vs a median of 150 over the unit's other years
+162,2013,collapse,insult_to_modesty,1,150,0,police unit LUCKNOW: 1 in 2013 vs a median of 150 over the unit's other years
+162,2014,collapse,insult_to_modesty,0,150,0,police unit Lucknow: 0 in 2014 vs a median of 150 over the unit's other years
+162,2015,collapse,insult_to_modesty,0,150,0,police unit Lucknow: 0 in 2015 vs a median of 150 over the unit's other years
+162,2017,collapse,assault_on_women,3,52.5,0,police unit Grp: 3 in 2017 vs a median of 52.5 over the unit's other years
+169,2010,collapse,insult_to_modesty,0,106,1,police unit MEERUT: 0 in 2010 vs a median of 106 over the unit's other years
+169,2011,collapse,insult_to_modesty,0,106,1,police unit MEERUT: 0 in 2011 vs a median of 106 over the unit's other years
+169,2012,collapse,insult_to_modesty,0,106,1,police unit MEERUT: 0 in 2012 vs a median of 106 over the unit's other years
+169,2013,collapse,insult_to_modesty,0,106,1,police unit MEERUT: 0 in 2013 vs a median of 106 over the unit's other years
+169,2014,collapse,insult_to_modesty,0,106,0,police unit Meerut: 0 in 2014 vs a median of 106 over the unit's other years
+169,2015,collapse,insult_to_modesty,0,106,1,police unit Meerut: 0 in 2015 vs a median of 106 over the unit's other years
+171,2010,collapse,insult_to_modesty,0,80,1,police unit MORADABAD: 0 in 2010 vs a median of 80 over the unit's other years
+171,2011,collapse,insult_to_modesty,0,80,1,police unit MORADABAD: 0 in 2011 vs a median of 80 over the unit's other years
+171,2012,collapse,insult_to_modesty,3,80,1,police unit MORADABAD: 3 in 2012 vs a median of 80 over the unit's other years
+171,2013,collapse,insult_to_modesty,1,80,0,police unit MORADABAD: 1 in 2013 vs a median of 80 over the unit's other years
+171,2014,collapse,insult_to_modesty,1,80,0,police unit Moradabad: 1 in 2014 vs a median of 80 over the unit's other years
+171,2015,collapse,insult_to_modesty,1,80,0,police unit Moradabad: 1 in 2015 vs a median of 80 over the unit's other years
+172,2010,collapse,insult_to_modesty,0,52.5,0,police unit MUZAFFARNAGAR: 0 in 2010 vs a median of 52.5 over the unit's other years
+172,2011,collapse,insult_to_modesty,0,52.5,1,police unit MUZAFFARNAGAR: 0 in 2011 vs a median of 52.5 over the unit's other years
+172,2012,collapse,insult_to_modesty,0,52.5,0,police unit MUZAFFARNAGAR: 0 in 2012 vs a median of 52.5 over the unit's other years
+172,2013,collapse,insult_to_modesty,0,52.5,0,police unit MUZAFFARNAGAR: 0 in 2013 vs a median of 52.5 over the unit's other years
+172,2014,collapse,insult_to_modesty,0,52.5,0,police unit Muzaffarnagar: 0 in 2014 vs a median of 52.5 over the unit's other years
+172,2015,collapse,insult_to_modesty,0,52.5,0,police unit Muzaffarnagar: 0 in 2015 vs a median of 52.5 over the unit's other years
+173,2003,collapse,cruelty_by_husband,0,110.5,1,police unit PILIBHIT: 0 in 2003 vs a median of 110.5 over the unit's other years
+173,2003,spike,insult_to_modesty,137,12.5,1,police unit PILIBHIT: 137 in 2003 vs a median of 12.5 over the unit's other years
+175,2018,collapse,cruelty_by_husband,0,143.5,1,police unit Raibareilly: 0 in 2018 vs a median of 143.5 over the unit's other years
+176,2003,collapse,cruelty_by_husband,5,67.5,1,police unit RAMPUR: 5 in 2003 vs a median of 67.5 over the unit's other years
+176,2005,collapse,cruelty_by_husband,4,67.5,1,police unit RAMPUR: 4 in 2005 vs a median of 67.5 over the unit's other years
+176,2006,collapse,cruelty_by_husband,4,67.5,1,police unit RAMPUR: 4 in 2006 vs a median of 67.5 over the unit's other years
+176,2008,collapse,cruelty_by_husband,4,67.5,1,police unit RAMPUR: 4 in 2008 vs a median of 67.5 over the unit's other years
+176,2009,collapse,cruelty_by_husband,3,67.5,1,police unit RAMPUR: 3 in 2009 vs a median of 67.5 over the unit's other years
+176,2016,spike,cruelty_by_husband,90,1.5,1,police unit Rampur: 90 in 2016 vs a median of 1.5 over the unit's other years
+176,2019,spike,cruelty_by_husband,334,1.5,1,police unit Rampur: 334 in 2019 vs a median of 1.5 over the unit's other years
+177,2004,collapse,kidnapping_abduction,1,51,1,police unit SAHARANPUR: 1 in 2004 vs a median of 51 over the unit's other years
+179,2019,spike,cruelty_by_husband,72,5,1,police unit Bhadohi: 72 in 2019 vs a median of 5 over the unit's other years
+182,2006,spike,insult_to_modesty,58,3.5,1,police unit SIDHARTHNAGAR: 58 in 2006 vs a median of 3.5 over the unit's other years
+184,2017,collapse,cruelty_by_husband,4,66.5,1,police unit Sonbhadra: 4 in 2017 vs a median of 66.5 over the unit's other years
+184,2018,collapse,cruelty_by_husband,6,66.5,1,police unit Sonbhadra: 6 in 2018 vs a median of 66.5 over the unit's other years
+185,2015,collapse,cruelty_by_husband,0,59,1,police unit Sultanpur: 0 in 2015 vs a median of 59 over the unit's other years
+186,2003,spike,insult_to_modesty,195,10,1,police unit UNNAO: 195 in 2003 vs a median of 10 over the unit's other years
+187,2013,spike,assault_on_women,207,15.5,1,police unit VARANASI: 207 in 2013 vs a median of 15.5 over the unit's other years
+187,2014,spike,assault_on_women,176,15.5,1,police unit Varanasi: 176 in 2014 vs a median of 15.5 over the unit's other years
+187,2015,collapse,cruelty_by_husband,0,127.5,1,police unit Varanasi: 0 in 2015 vs a median of 127.5 over the unit's other years
+187,2015,spike,assault_on_women,163,15.5,1,police unit Varanasi: 163 in 2015 vs a median of 15.5 over the unit's other years
+188,2007,collapse,kidnapping_abduction,5,56.5,1,police unit ARARIA: 5 in 2007 vs a median of 56.5 over the unit's other years
+188,2007,spike,assault_on_women,51,5,1,police unit ARARIA: 51 in 2007 vs a median of 5 over the unit's other years
+192,2009,spike,assault_on_women,56,3,1,police unit NAUGACHIA: 56 in 2009 vs a median of 3 over the unit's other years
+193,2007,spike,assault_on_women,60,5,1,police unit BHOJPUR: 60 in 2007 vs a median of 5 over the unit's other years
+193,2015,collapse,cruelty_by_husband,0,80,1,police unit Bhojpur: 0 in 2015 vs a median of 80 over the unit's other years
+194,2001,collapse,cruelty_by_husband,0,54,1,police unit BUXAR: 0 in 2001 vs a median of 54 over the unit's other years
+196,2015,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+196,2016,collapse,assault_on_women,2,56.5,0,police unit Gaya: 2 in 2016 vs a median of 56.5 over the unit's other years
+201,2016,spike,insult_to_modesty,116,0,1,police unit Katihar: 116 in 2016 vs a median of 0 over the unit's other years
+206,2005,collapse,kidnapping_abduction,0,62,1,police unit MADHUBANI: 0 in 2005 vs a median of 62 over the unit's other years
+206,2008,spike,assault_on_women,182,17,1,police unit MADHUBANI: 182 in 2008 vs a median of 17 over the unit's other years
+208,2014,spike,assault_on_women,166,11.5,1,police unit Muzaffarpur: 166 in 2014 vs a median of 11.5 over the unit's other years
+208,2016,collapse,assault_on_women,0,67.5,1,police unit Muzaffarpur: 0 in 2016 vs a median of 67.5 over the unit's other years
+211,2002,spike,assault_on_women,66,6,1,police unit BETTIAH: 66 in 2002 vs a median of 6 over the unit's other years
+211,2016,collapse,assault_on_women,2,56.5,1,police unit Bettiah: 2 in 2016 vs a median of 56.5 over the unit's other years
+211,2019,collapse,assault_on_women,0,56.5,1,police unit Bettiah: 0 in 2019 vs a median of 56.5 over the unit's other years
+211,2022,spike,insult_to_modesty,65,0,0,police unit Bettiah: 65 in 2022 vs a median of 0 over the unit's other years
+212,2001,collapse,kidnapping_abduction,11,116,1,police unit PATNA: 11 in 2001 vs a median of 116 over the unit's other years
+212,2014,spike,insult_to_modesty,60,1.5,0,police unit Patna: 60 in 2014 vs a median of 1.5 over the unit's other years
+212,2015,spike,insult_to_modesty,83,1.5,0,police unit Patna: 83 in 2015 vs a median of 1.5 over the unit's other years
+214,2004,collapse,kidnapping_abduction,6,68,1,police unit PURNEA: 6 in 2004 vs a median of 68 over the unit's other years
+214,2008,spike,assault_on_women,73,7,1,police unit PURNEA: 73 in 2008 vs a median of 7 over the unit's other years
+217,2021,spike,assault_on_women,80,4.5,1,police unit Samastipur: 80 in 2021 vs a median of 4.5 over the unit's other years
+218,2020,spike,assault_on_women,76,6,1,police unit Saran: 76 in 2020 vs a median of 6 over the unit's other years
+223,2007,spike,assault_on_women,69,5.5,1,police unit SUPAUL: 69 in 2007 vs a median of 5.5 over the unit's other years
+223,2008,spike,assault_on_women,71,5.5,1,police unit SUPAUL: 71 in 2008 vs a median of 5.5 over the unit's other years
+280,2013,spike,assault_on_women,341,27,1,police unit BARPETA: 341 in 2013 vs a median of 27 over the unit's other years
+280,2014,spike,assault_on_women,556,27,1,police unit Barpeta: 556 in 2014 vs a median of 27 over the unit's other years
+280,2015,spike,assault_on_women,461,27,1,police unit Barpeta: 461 in 2015 vs a median of 27 over the unit's other years
+280,2018,collapse,cruelty_by_husband,0,802.5,1,police unit Barpeta: 0 in 2018 vs a median of 802.5 over the unit's other years
+280,2019,collapse,cruelty_by_husband,0,802.5,1,police unit Barpeta: 0 in 2019 vs a median of 802.5 over the unit's other years
+284,2001,collapse,cruelty_by_husband,0,102,1,police unit DHEMAJI: 0 in 2001 vs a median of 102 over the unit's other years
+286,2007,collapse,kidnapping_abduction,2,57,1,police unit DIBRUGARH: 2 in 2007 vs a median of 57 over the unit's other years
+287,2022,spike,insult_to_modesty,116,0,1,police unit Goalpara: 116 in 2022 vs a median of 0 over the unit's other years
+289,2015,spike,assault_on_women,203,15.5,1,police unit Hailakandi: 203 in 2015 vs a median of 15.5 over the unit's other years
+291,2003,collapse,cruelty_by_husband,10,129.5,1,police unit KAMRUP: 10 in 2003 vs a median of 129.5 over the unit's other years
+291,2005,collapse,cruelty_by_husband,0,129.5,1,police unit KAMRUP: 0 in 2005 vs a median of 129.5 over the unit's other years
+291,2019,spike,insult_to_modesty,336,25,1,police unit Kamrup: 336 in 2019 vs a median of 25 over the unit's other years
+293,2015,spike,assault_on_women,246,8.5,1,police unit Karimganj: 246 in 2015 vs a median of 8.5 over the unit's other years
+296,2021,spike,dowry_deaths,79,5.5,0,police unit Morigaon: 79 in 2021 vs a median of 5.5 over the unit's other years
+297,2006,collapse,assault_on_women,10,106,1,police unit NAGAON: 10 in 2006 vs a median of 106 over the unit's other years
+297,2007,collapse,assault_on_women,5,106,1,police unit NAGAON: 5 in 2007 vs a median of 106 over the unit's other years
+300,2001,collapse,cruelty_by_husband,0,118.5,1,police unit SIBSAGAR: 0 in 2001 vs a median of 118.5 over the unit's other years
+300,2009,collapse,kidnapping_abduction,0,87.5,1,police unit SIBSAGAR: 0 in 2009 vs a median of 87.5 over the unit's other years
+301,2018,collapse,assault_on_women,0,80.5,1,police unit Sonitpur: 0 in 2018 vs a median of 80.5 over the unit's other years
+303,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+304,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+305,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+306,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+307,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+308,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+309,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+310,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+311,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+312,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+313,2001,collapse,cruelty_by_husband,43,508.5,1,police unit HOWRAH: 43 in 2001 vs a median of 508.5 over the unit's other years
+313,2001,collapse,kidnapping_abduction,5,79.5,1,police unit HOWRAH: 5 in 2001 vs a median of 79.5 over the unit's other years
+313,2002,collapse,kidnapping_abduction,6,79.5,1,police unit HOWRAH: 6 in 2002 vs a median of 79.5 over the unit's other years
+313,2003,collapse,assault_on_women,7,75,1,police unit HOWRAH: 7 in 2003 vs a median of 75 over the unit's other years
+313,2012,spike,assault_on_women,199,11,1,police unit HOWRAH CITY: 199 in 2012 vs a median of 11 over the unit's other years
+313,2012,spike,insult_to_modesty,71,0,1,police unit HOWRAH CITY: 71 in 2012 vs a median of 0 over the unit's other years
+313,2012,spike,kidnapping_abduction,135,13,1,police unit HOWRAH CITY: 135 in 2012 vs a median of 13 over the unit's other years
+313,2013,spike,assault_on_women,215,11,1,police unit HOWRAH CITY: 215 in 2013 vs a median of 11 over the unit's other years
+313,2013,spike,kidnapping_abduction,141,13,1,police unit HOWRAH CITY: 141 in 2013 vs a median of 13 over the unit's other years
+313,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+314,2002,collapse,kidnapping_abduction,14,176.5,1,police unit JALPAIGURI: 14 in 2002 vs a median of 176.5 over the unit's other years
+314,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+315,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+316,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+317,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+318,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+319,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+320,2005,spike,importation_of_girls,60,0,0,police unit NADIA: 60 in 2005 vs a median of 0 over the unit's other years
+320,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+321,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+324,2013,spike,cruelty_by_husband,252,22.5,1,police unit DEOGHAR: 252 in 2013 vs a median of 22.5 over the unit's other years
+324,2014,spike,kidnapping_abduction,63,4.5,1,police unit Deoghar: 63 in 2014 vs a median of 4.5 over the unit's other years
+324,2015,spike,kidnapping_abduction,78,4.5,1,police unit Deoghar: 78 in 2015 vs a median of 4.5 over the unit's other years
+328,2016,collapse,kidnapping_abduction,5,57.5,1,police unit Garhwa: 5 in 2016 vs a median of 57.5 over the unit's other years
+329,2009,collapse,cruelty_by_husband,3,60,1,police unit GIRIDIH: 3 in 2009 vs a median of 60 over the unit's other years
+329,2009,spike,insult_to_modesty,51,0,1,police unit GIRIDIH: 51 in 2009 vs a median of 0 over the unit's other years
+330,2016,collapse,assault_on_women,0,62.5,1,police unit Godda: 0 in 2016 vs a median of 62.5 over the unit's other years
+330,2017,collapse,assault_on_women,0,62.5,1,police unit Godda: 0 in 2017 vs a median of 62.5 over the unit's other years
+338,2016,collapse,kidnapping_abduction,6,95.5,1,police unit Palamu: 6 in 2016 vs a median of 95.5 over the unit's other years
+338,2017,spike,insult_to_modesty,80,7,1,police unit Palamu: 80 in 2017 vs a median of 7 over the unit's other years
+339,2001,collapse,kidnapping_abduction,1,53.5,1,police unit RANCHI: 1 in 2001 vs a median of 53.5 over the unit's other years
+339,2003,collapse,kidnapping_abduction,2,53.5,1,police unit RANCHI: 2 in 2003 vs a median of 53.5 over the unit's other years
+339,2005,collapse,kidnapping_abduction,0,53.5,1,police unit RANCHI: 0 in 2005 vs a median of 53.5 over the unit's other years
+339,2016,collapse,assault_on_women,0,67,1,police unit Ranchi: 0 in 2016 vs a median of 67 over the unit's other years
+339,2017,collapse,cruelty_by_husband,0,116,1,police unit Ranchi: 0 in 2017 vs a median of 116 over the unit's other years
+339,2017,collapse,rape,15,229,1,police unit Ranchi: 15 in 2017 vs a median of 229 over the unit's other years
+340,2016,collapse,assault_on_women,10,105.5,1,police unit Sahebganj: 10 in 2016 vs a median of 105.5 over the unit's other years
+345,2017,collapse,kidnapping_abduction,0,119.5,1,police unit Bolangir: 0 in 2017 vs a median of 119.5 over the unit's other years
+345,2018,collapse,kidnapping_abduction,0,119.5,1,police unit Bolangir: 0 in 2018 vs a median of 119.5 over the unit's other years
+346,2015,spike,cruelty_by_husband,236,23,1,police unit Berhampur: 236 in 2015 vs a median of 23 over the unit's other years
+346,2022,collapse,assault_on_women,3,348,1,police unit Berhampur: 3 in 2022 vs a median of 348 over the unit's other years
+347,2018,collapse,kidnapping_abduction,0,90.5,1,police unit Baragarh: 0 in 2018 vs a median of 90.5 over the unit's other years
+348,2002,collapse,cruelty_by_husband,12,125,1,police unit BHADRAK: 12 in 2002 vs a median of 125 over the unit's other years
+348,2007,collapse,cruelty_by_husband,11,125,1,police unit BHADRAK: 11 in 2007 vs a median of 125 over the unit's other years
+350,2017,collapse,kidnapping_abduction,0,136,1,police unit Cuttack: 0 in 2017 vs a median of 136 over the unit's other years
+350,2017,collapse,kidnapping_abduction,0,145,1,police unit Dcp Cuttack: 0 in 2017 vs a median of 145 over the unit's other years
+352,2018,collapse,kidnapping_abduction,0,115.5,1,police unit Dhenkanal: 0 in 2018 vs a median of 115.5 over the unit's other years
+354,2017,collapse,cruelty_by_husband,0,139.5,1,police unit Ganjam: 0 in 2017 vs a median of 139.5 over the unit's other years
+354,2017,collapse,kidnapping_abduction,7,132,1,police unit Ganjam: 7 in 2017 vs a median of 132 over the unit's other years
+355,2013,spike,assault_on_women,177,11.5,1,police unit JAGATSINGHPUR: 177 in 2013 vs a median of 11.5 over the unit's other years
+355,2014,spike,assault_on_women,208,11.5,1,police unit Jagatsinghpur: 208 in 2014 vs a median of 11.5 over the unit's other years
+355,2015,spike,assault_on_women,195,11.5,1,police unit Jagatsinghpur: 195 in 2015 vs a median of 11.5 over the unit's other years
+358,2017,collapse,kidnapping_abduction,3,121.5,1,police unit Kalahandi: 3 in 2017 vs a median of 121.5 over the unit's other years
+360,2001,spike,insult_to_modesty,176,1,1,police unit KENDRAPARA: 176 in 2001 vs a median of 1 over the unit's other years
+360,2014,spike,assault_on_women,154,12,1,police unit Kendrapara: 154 in 2014 vs a median of 12 over the unit's other years
+360,2015,spike,assault_on_women,196,12,1,police unit Kendrapara: 196 in 2015 vs a median of 12 over the unit's other years
+362,2008,collapse,cruelty_by_husband,0,121.5,1,police unit KHURDA: 0 in 2008 vs a median of 121.5 over the unit's other years
+362,2018,collapse,kidnapping_abduction,0,269,1,police unit Dcp Bhubaneswar: 0 in 2018 vs a median of 269 over the unit's other years
+362,2019,collapse,kidnapping_abduction,0,86,0,police unit Khurda: 0 in 2019 vs a median of 86 over the unit's other years
+363,2001,spike,insult_to_modesty,124,6.5,1,police unit KORAPUT: 124 in 2001 vs a median of 6.5 over the unit's other years
+363,2012,collapse,cruelty_by_husband,0,52.5,1,police unit KORAPUT: 0 in 2012 vs a median of 52.5 over the unit's other years
+364,2018,collapse,kidnapping_abduction,0,77,1,police unit Malkangiri: 0 in 2018 vs a median of 77 over the unit's other years
+365,2003,collapse,kidnapping_abduction,2,52.5,1,police unit MAYURBHANJ: 2 in 2003 vs a median of 52.5 over the unit's other years
+365,2018,collapse,kidnapping_abduction,9,220,1,police unit Mayurbhanj: 9 in 2018 vs a median of 220 over the unit's other years
+369,2018,collapse,kidnapping_abduction,0,174,1,police unit Puri: 0 in 2018 vs a median of 174 over the unit's other years
+369,2022,collapse,assault_on_women,66,755.5,1,police unit Puri: 66 in 2022 vs a median of 755.5 over the unit's other years
+370,2017,collapse,kidnapping_abduction,1,82,1,police unit Rayagada: 1 in 2017 vs a median of 82 over the unit's other years
+373,2017,collapse,kidnapping_abduction,2,50.5,0,police unit Sundargarh: 2 in 2017 vs a median of 50.5 over the unit's other years
+373,2019,collapse,kidnapping_abduction,2,50.5,0,police unit Sundargarh: 2 in 2019 vs a median of 50.5 over the unit's other years
+375,2013,spike,kidnapping_abduction,295,25.5,1,police unit BILASPUR: 295 in 2013 vs a median of 25.5 over the unit's other years
+375,2021,collapse,kidnapping_abduction,0,186,1,police unit Bilaspur: 0 in 2021 vs a median of 186 over the unit's other years
+379,2013,spike,kidnapping_abduction,158,7.5,1,police unit JANJGIR: 158 in 2013 vs a median of 7.5 over the unit's other years
+379,2014,spike,kidnapping_abduction,106,7.5,1,police unit Janjgir: 106 in 2014 vs a median of 7.5 over the unit's other years
+379,2015,spike,kidnapping_abduction,79,7.5,1,police unit Janjgir: 79 in 2015 vs a median of 7.5 over the unit's other years
+382,2014,spike,kidnapping_abduction,54,4,1,police unit Kabirdham: 54 in 2014 vs a median of 4 over the unit's other years
+383,2013,spike,kidnapping_abduction,63,6,1,police unit KORBA: 63 in 2013 vs a median of 6 over the unit's other years
+384,2018,collapse,kidnapping_abduction,3,55.5,1,police unit Koriya: 3 in 2018 vs a median of 55.5 over the unit's other years
+385,2013,spike,kidnapping_abduction,102,5.5,1,police unit MAHASAMUND: 102 in 2013 vs a median of 5.5 over the unit's other years
+385,2014,spike,kidnapping_abduction,65,5.5,1,police unit Mahasamund: 65 in 2014 vs a median of 5.5 over the unit's other years
+386,2013,spike,kidnapping_abduction,163,12,1,police unit RAIGARH: 163 in 2013 vs a median of 12 over the unit's other years
+386,2020,collapse,kidnapping_abduction,0,86.5,1,police unit Raigarh: 0 in 2020 vs a median of 86.5 over the unit's other years
+386,2021,collapse,kidnapping_abduction,0,86.5,1,police unit Raigarh: 0 in 2021 vs a median of 86.5 over the unit's other years
+387,2021,collapse,kidnapping_abduction,4,267,1,police unit Raipur: 4 in 2021 vs a median of 267 over the unit's other years
+388,2020,collapse,kidnapping_abduction,2,82,1,police unit Rajnandgaon: 2 in 2020 vs a median of 82 over the unit's other years
+388,2021,collapse,kidnapping_abduction,3,82,1,police unit Rajnandgaon: 3 in 2021 vs a median of 82 over the unit's other years
+390,2014,spike,kidnapping_abduction,83,5.5,1,police unit Anuppur: 83 in 2014 vs a median of 5.5 over the unit's other years
+390,2015,spike,kidnapping_abduction,57,5.5,1,police unit Anuppur: 57 in 2015 vs a median of 5.5 over the unit's other years
+392,2014,spike,kidnapping_abduction,155,6,1,police unit Balaghat: 155 in 2014 vs a median of 6 over the unit's other years
+392,2015,spike,kidnapping_abduction,92,6,1,police unit Balaghat: 92 in 2015 vs a median of 6 over the unit's other years
+395,2020,collapse,kidnapping_abduction,0,78.5,1,police unit Bhind: 0 in 2020 vs a median of 78.5 over the unit's other years
+395,2021,collapse,kidnapping_abduction,0,78.5,1,police unit Bhind: 0 in 2021 vs a median of 78.5 over the unit's other years
+399,2013,spike,kidnapping_abduction,187,15,1,police unit CHHINDWARA: 187 in 2013 vs a median of 15 over the unit's other years
+399,2014,spike,kidnapping_abduction,213,15,1,police unit Chhindwara: 213 in 2014 vs a median of 15 over the unit's other years
+403,2020,collapse,kidnapping_abduction,15,246.5,1,police unit Dhar: 15 in 2020 vs a median of 246.5 over the unit's other years
+404,2014,spike,kidnapping_abduction,57,1.5,1,police unit Dindori: 57 in 2014 vs a median of 1.5 over the unit's other years
+404,2020,collapse,kidnapping_abduction,3,70,1,police unit Dindori: 3 in 2020 vs a median of 70 over the unit's other years
+404,2021,collapse,kidnapping_abduction,1,70,1,police unit Dindori: 1 in 2021 vs a median of 70 over the unit's other years
+408,2014,spike,kidnapping_abduction,68,5.5,1,police unit Harda: 68 in 2014 vs a median of 5.5 over the unit's other years
+408,2015,spike,kidnapping_abduction,74,5.5,1,police unit Harda: 74 in 2015 vs a median of 5.5 over the unit's other years
+409,2021,collapse,kidnapping_abduction,6,92,1,police unit Hoshangabad: 6 in 2021 vs a median of 92 over the unit's other years
+412,2021,collapse,kidnapping_abduction,3,172,1,police unit Jhabua: 3 in 2021 vs a median of 172 over the unit's other years
+413,2014,spike,kidnapping_abduction,114,6.5,1,police unit Katni: 114 in 2014 vs a median of 6.5 over the unit's other years
+413,2015,spike,kidnapping_abduction,91,6.5,1,police unit Katni: 91 in 2015 vs a median of 6.5 over the unit's other years
+414,2013,spike,kidnapping_abduction,167,13,1,police unit KHARGON: 167 in 2013 vs a median of 13 over the unit's other years
+415,2014,spike,kidnapping_abduction,131,7,1,police unit Mandla: 131 in 2014 vs a median of 7 over the unit's other years
+415,2015,spike,kidnapping_abduction,104,7,1,police unit Mandla: 104 in 2015 vs a median of 7 over the unit's other years
+417,2020,collapse,kidnapping_abduction,4,57,1,police unit Morena: 4 in 2020 vs a median of 57 over the unit's other years
+418,2013,spike,kidnapping_abduction,57,4.5,1,police unit NARSINGHPUR: 57 in 2013 vs a median of 4.5 over the unit's other years
+418,2014,spike,kidnapping_abduction,53,4.5,0,police unit Narsinghpur: 53 in 2014 vs a median of 4.5 over the unit's other years
+418,2015,spike,kidnapping_abduction,65,4.5,1,police unit Narsinghpur: 65 in 2015 vs a median of 4.5 over the unit's other years
+420,2014,spike,kidnapping_abduction,125,5,1,police unit Panna: 125 in 2014 vs a median of 5 over the unit's other years
+420,2015,spike,kidnapping_abduction,54,5,1,police unit Panna: 54 in 2015 vs a median of 5 over the unit's other years
+420,2018,collapse,kidnapping_abduction,0,130,1,police unit Panna: 0 in 2018 vs a median of 130 over the unit's other years
+421,2015,collapse,cruelty_by_husband,0,61.5,1,police unit Raisen: 0 in 2015 vs a median of 61.5 over the unit's other years
+422,2019,collapse,kidnapping_abduction,1,71,1,police unit Rajgarh: 1 in 2019 vs a median of 71 over the unit's other years
+422,2020,collapse,kidnapping_abduction,1,71,1,police unit Rajgarh: 1 in 2020 vs a median of 71 over the unit's other years
+422,2021,collapse,kidnapping_abduction,0,71,1,police unit Rajgarh: 0 in 2021 vs a median of 71 over the unit's other years
+424,2011,spike,insult_to_modesty,107,2,1,police unit REWA: 107 in 2011 vs a median of 2 over the unit's other years
+424,2021,collapse,kidnapping_abduction,4,232.5,1,police unit Rewa: 4 in 2021 vs a median of 232.5 over the unit's other years
+426,2014,spike,kidnapping_abduction,248,14,1,police unit Satna: 248 in 2014 vs a median of 14 over the unit's other years
+426,2015,spike,kidnapping_abduction,161,14,1,police unit Satna: 161 in 2015 vs a median of 14 over the unit's other years
+428,2014,spike,kidnapping_abduction,121,8,1,police unit Seoni: 121 in 2014 vs a median of 8 over the unit's other years
+428,2015,spike,kidnapping_abduction,112,8,1,police unit Seoni: 112 in 2015 vs a median of 8 over the unit's other years
+429,2014,spike,kidnapping_abduction,121,11.5,1,police unit Shahdol: 121 in 2014 vs a median of 11.5 over the unit's other years
+433,2019,collapse,kidnapping_abduction,5,92.5,1,police unit Sidhi: 5 in 2019 vs a median of 92.5 over the unit's other years
+433,2020,collapse,kidnapping_abduction,1,92.5,1,police unit Sidhi: 1 in 2020 vs a median of 92.5 over the unit's other years
+435,2019,collapse,kidnapping_abduction,14,173.5,1,police unit Ujjain: 14 in 2019 vs a median of 173.5 over the unit's other years
+442,2010,collapse,cruelty_by_husband,2,64,1,police unit BHARUCH: 2 in 2010 vs a median of 64 over the unit's other years
+442,2011,collapse,cruelty_by_husband,4,64,1,police unit BHARUCH: 4 in 2011 vs a median of 64 over the unit's other years
+442,2012,collapse,cruelty_by_husband,0,64,1,police unit BHARUCH: 0 in 2012 vs a median of 64 over the unit's other years
+445,2018,collapse,kidnapping_abduction,5,56.5,1,police unit Dahod: 5 in 2018 vs a median of 56.5 over the unit's other years
+445,2019,collapse,kidnapping_abduction,5,56.5,1,police unit Dahod: 5 in 2019 vs a median of 56.5 over the unit's other years
+451,2020,collapse,kidnapping_abduction,4,64,1,police unit Mehsana: 4 in 2020 vs a median of 64 over the unit's other years
+451,2021,collapse,kidnapping_abduction,4,64,1,police unit Mehsana: 4 in 2021 vs a median of 64 over the unit's other years
+454,2016,spike,kidnapping_abduction,66,4,1,police unit Panchmahal: 66 in 2016 vs a median of 4 over the unit's other years
+459,2020,collapse,kidnapping_abduction,0,58.5,0,police unit Surat City: 0 in 2020 vs a median of 58.5 over the unit's other years
+468,2018,collapse,kidnapping_abduction,5,87,0,police unit Amravati Commissionerate: 5 in 2018 vs a median of 87 over the unit's other years
+469,2020,collapse,kidnapping_abduction,4,53.5,0,police unit Aurangabad Rural: 4 in 2020 vs a median of 53.5 over the unit's other years
+483,2015,spike,kidnapping_abduction,163,10.5,1,police unit Navi Mumbai: 163 in 2015 vs a median of 10.5 over the unit's other years
+484,2018,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2018 vs a median of 86 over the unit's other years
+484,2019,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2019 vs a median of 86 over the unit's other years
+484,2020,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2020 vs a median of 86 over the unit's other years
+487,2020,collapse,kidnapping_abduction,0,188,1,police unit Nasik Commissionerate: 0 in 2020 vs a median of 188 over the unit's other years
+491,2019,collapse,kidnapping_abduction,0,65.5,1,police unit Raigad: 0 in 2019 vs a median of 65.5 over the unit's other years
+497,2019,collapse,kidnapping_abduction,0,103,0,police unit Thane Rural: 0 in 2019 vs a median of 103 over the unit's other years
+500,2013,spike,insult_to_modesty,750,33.5,1,police unit YAVATMAL: 750 in 2013 vs a median of 33.5 over the unit's other years
+500,2014,spike,insult_to_modesty,504,33.5,1,police unit Yavatmal: 504 in 2014 vs a median of 33.5 over the unit's other years
+501,2016,spike,insult_to_modesty,63,6,0,police unit Adilabad: 63 in 2016 vs a median of 6 over the unit's other years
+502,2007,collapse,cruelty_by_husband,0,152.5,1,police unit ANANTAPUR: 0 in 2007 vs a median of 152.5 over the unit's other years
+502,2008,collapse,cruelty_by_husband,0,152.5,1,police unit ANANTAPUR: 0 in 2008 vs a median of 152.5 over the unit's other years
+503,2015,collapse,insult_to_modesty,1,181.5,1,police unit Chittoor: 1 in 2015 vs a median of 181.5 over the unit's other years
+509,2008,collapse,insult_to_modesty,24,243,1,police unit KHAMMAM: 24 in 2008 vs a median of 243 over the unit's other years
+517,2017,collapse,insult_to_modesty,24,288,1,police unit Prakasham: 24 in 2017 vs a median of 288 over the unit's other years
+518,2010,spike,insult_to_modesty,1257,125.5,1,police unit CYBERABAD: 1257 in 2010 vs a median of 125.5 over the unit's other years
+520,2001,spike,insult_to_modesty,462,36.5,1,police unit VISAKHAPATNAM: 462 in 2001 vs a median of 36.5 over the unit's other years
+523,2006,collapse,cruelty_by_husband,4,662,1,police unit WEST GODAVARI: 4 in 2006 vs a median of 662 over the unit's other years
+525,2012,spike,kidnapping_abduction,433,32,1,police unit BANGALORE COMMR.: 433 in 2012 vs a median of 32 over the unit's other years
+525,2013,spike,kidnapping_abduction,538,32,1,police unit BANGALORE COMMR.: 538 in 2013 vs a median of 32 over the unit's other years
+525,2016,spike,kidnapping_abduction,174,8,0,police unit Bengaluru District: 174 in 2016 vs a median of 8 over the unit's other years
+525,2022,spike,kidnapping_abduction,194,8,0,police unit Bengaluru District: 194 in 2022 vs a median of 8 over the unit's other years
+542,2022,spike,kidnapping_abduction,52,3.5,1,police unit Kolar: 52 in 2022 vs a median of 3.5 over the unit's other years
+545,2016,spike,kidnapping_abduction,70,1,1,police unit Mysuru City: 70 in 2016 vs a median of 1 over the unit's other years
+548,2019,collapse,kidnapping_abduction,0,54.5,1,police unit Tumakuru: 0 in 2019 vs a median of 54.5 over the unit's other years
+548,2020,collapse,kidnapping_abduction,2,54.5,1,police unit Tumakuru: 2 in 2020 vs a median of 54.5 over the unit's other years
+548,2021,collapse,kidnapping_abduction,0,54.5,1,police unit Tumakuru: 0 in 2021 vs a median of 54.5 over the unit's other years
+558,2001,collapse,assault_on_women,0,92.5,1,police unit KASARGOD: 0 in 2001 vs a median of 92.5 over the unit's other years
+558,2002,collapse,assault_on_women,0,92.5,1,police unit KASARGOD: 0 in 2002 vs a median of 92.5 over the unit's other years
+561,2011,spike,insult_to_modesty,100,9.5,0,police unit KOZHIKODE COMMR.: 100 in 2011 vs a median of 9.5 over the unit's other years
+565,2014,spike,assault_on_women,74,6.5,0,police unit Railways: 74 in 2014 vs a median of 6.5 over the unit's other years
+568,2009,collapse,insult_to_modesty,10,133.5,1,police unit CHENNAI: 10 in 2009 vs a median of 133.5 over the unit's other years
+568,2015,collapse,insult_to_modesty,2,133.5,1,police unit Chennai: 2 in 2015 vs a median of 133.5 over the unit's other years
+570,2001,spike,insult_to_modesty,50,4,1,police unit CUDDALORE: 50 in 2001 vs a median of 4 over the unit's other years
+570,2004,spike,insult_to_modesty,53,4,1,police unit CUDDALORE: 53 in 2004 vs a median of 4 over the unit's other years
+570,2006,spike,insult_to_modesty,65,4,1,police unit CUDDALORE: 65 in 2006 vs a median of 4 over the unit's other years
+570,2007,spike,insult_to_modesty,113,4,1,police unit CUDDALORE: 113 in 2007 vs a median of 4 over the unit's other years
+570,2008,spike,insult_to_modesty,80,4,1,police unit CUDDALORE: 80 in 2008 vs a median of 4 over the unit's other years
+571,2016,collapse,rape,3,55.5,1,police unit Dharmapuri: 3 in 2016 vs a median of 55.5 over the unit's other years
+572,2001,collapse,cruelty_by_husband,8,91,1,police unit DINDIGUL: 8 in 2001 vs a median of 91 over the unit's other years
+573,2016,collapse,rape,1,55,1,police unit Erode: 1 in 2016 vs a median of 55 over the unit's other years
+574,2003,spike,insult_to_modesty,60,3.5,1,police unit KANCHIPURAM: 60 in 2003 vs a median of 3.5 over the unit's other years
+575,2016,collapse,rape,5,64,1,police unit Kanyakumari: 5 in 2016 vs a median of 64 over the unit's other years
+577,2004,spike,insult_to_modesty,74,2,1,police unit KRISHNAGIRI: 74 in 2004 vs a median of 2 over the unit's other years
+578,2016,collapse,rape,6,62,0,police unit Madurai City: 6 in 2016 vs a median of 62 over the unit's other years
+584,2021,spike,kidnapping_abduction,76,3.5,1,police unit Salem City: 76 in 2021 vs a median of 3.5 over the unit's other years
+588,2010,spike,insult_to_modesty,65,5,1,police unit THENI: 65 in 2010 vs a median of 5 over the unit's other years
+588,2016,collapse,rape,4,72,1,police unit Theni: 4 in 2016 vs a median of 72 over the unit's other years
+591,2016,collapse,rape,5,70.5,1,police unit Trichy: 5 in 2016 vs a median of 70.5 over the unit's other years
+592,2001,spike,insult_to_modesty,62,0,1,police unit THIRUNELVELI RURAL: 62 in 2001 vs a median of 0 over the unit's other years
+592,2002,spike,insult_to_modesty,52,0,1,police unit THIRUNELVELI RURAL: 52 in 2002 vs a median of 0 over the unit's other years
+592,2006,spike,insult_to_modesty,62,0,1,police unit THIRUNELVELI RURAL: 62 in 2006 vs a median of 0 over the unit's other years
+594,2001,spike,assault_on_women,94,5,1,police unit THOOTHUGUDI: 94 in 2001 vs a median of 5 over the unit's other years
+594,2002,spike,assault_on_women,121,5,1,police unit THOOTHUGUDI: 121 in 2002 vs a median of 5 over the unit's other years
+594,2003,spike,assault_on_women,76,5,1,police unit THOOTHUGUDI: 76 in 2003 vs a median of 5 over the unit's other years
+594,2008,spike,insult_to_modesty,343,24,1,police unit THOOTHUGUDI: 343 in 2008 vs a median of 24 over the unit's other years
+595,2013,spike,insult_to_modesty,57,0.5,1,police unit VELLORE: 57 in 2013 vs a median of 0.5 over the unit's other years
+597,2013,collapse,insult_to_modesty,0,74,1,police unit VIRUDHUNAGAR: 0 in 2013 vs a median of 74 over the unit's other years
+597,2014,collapse,insult_to_modesty,0,74,1,police unit Virudhunagar: 0 in 2014 vs a median of 74 over the unit's other years
+597,2015,collapse,insult_to_modesty,2,74,1,police unit Virudhunagar: 2 in 2015 vs a median of 74 over the unit's other years
+600,2016,collapse,rape,1,57,1,police unit Puducherry: 1 in 2016 vs a median of 57 over the unit's other years
+603,2007,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+616,2015,spike,assault_on_women,96,8,1,police unit Baska: 96 in 2015 vs a median of 8 over the unit's other years
+618,2015,spike,insult_to_modesty,59,0,0,police unit Guwahati City: 59 in 2015 vs a median of 0 over the unit's other years
+631,2017,collapse,kidnapping_abduction,4,61.5,1,police unit Ramanagara: 4 in 2017 vs a median of 61.5 over the unit's other years
+631,2021,collapse,kidnapping_abduction,2,61.5,1,police unit Ramanagara: 2 in 2021 vs a median of 61.5 over the unit's other years
+639,2021,collapse,kidnapping_abduction,2,75.5,1,police unit Alirajpur: 2 in 2021 vs a median of 75.5 over the unit's other years
+640,2016,collapse,cruelty_by_husband,0,128,1,police unit Amethi: 0 in 2016 vs a median of 128 over the unit's other years
+641,2014,spike,insult_to_modesty,89,0,1,police unit Tapi: 89 in 2014 vs a median of 0 over the unit's other years
+661,2020,collapse,cruelty_by_husband,0,111,1,police unit Hapur: 0 in 2020 vs a median of 111 over the unit's other years
+664,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+665,2020,collapse,kidnapping_abduction,0,274.5,1,police unit Palghar: 0 in 2020 vs a median of 274.5 over the unit's other years
+683,2017,collapse,assault_on_women,0,85,1,police unit Rajanna Siricilla: 0 in 2017 vs a median of 85 over the unit's other years
+697,2019,collapse,insult_to_modesty,0,82,0,police unit Rachakonda Commissionerate: 0 in 2019 vs a median of 82 over the unit's other years
+697,2022,spike,insult_to_modesty,255,20,0,police unit Rachakonda Commissionerate: 255 in 2022 vs a median of 20 over the unit's other years
+702,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+703,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+704,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+707,2017,collapse,cruelty_by_husband,0,279.5,1,police unit South Salmara: 0 in 2017 vs a median of 279.5 over the unit's other years
+707,2017,collapse,kidnapping_abduction,0,62.5,1,police unit South Salmara: 0 in 2017 vs a median of 62.5 over the unit's other years
+707,2019,collapse,cruelty_by_husband,0,279.5,1,police unit South Salmara: 0 in 2019 vs a median of 279.5 over the unit's other years
+707,2019,collapse,kidnapping_abduction,0,62.5,1,police unit South Salmara: 0 in 2019 vs a median of 62.5 over the unit's other years
+710,2014,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+752,2017,spike,insult_to_modesty,55,1,1,police unit Tirupathi Urban: 55 in 2017 vs a median of 1 over the unit's other years

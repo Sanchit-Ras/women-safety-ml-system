@@ -12,7 +12,9 @@ Writes four files, all committed:
 
 The summary: how a district's reported cases changed over all the years and since 2017 (WINDOWS), each beside its
 state's and India's change over the same years, its rank in its state, and its most common offence. Worked out here,
-once, so the API and the site only display it.
+once, so the API and the site only display it. No percentage rests on a year the files give reason to doubt
+(data/panel_flags.csv, written by agents.flags): a comparison starts from the next good year, or is not made, and the
+district's notes say which year and why.
 
 The watch list: the ranking method the bake-off chose (its rule: highest precision at 10% on the validation years)
 is trained on every usable window, then scores each stable unit's window for the next year. The top WATCH_SHARE of
@@ -35,6 +37,7 @@ from shapely.geometry import MultiPolygon, Polygon, mapping, shape
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
+from agents import flags as panel_flags
 from agents.schemas import CORE_CATEGORIES
 from ml import bakeoff
 from ml import panel as unit_panel
@@ -139,7 +142,7 @@ def band_of(change: float | None, from_total: float, bounds: tuple[float, ...], 
 
 
 def summaries(rebased: pd.DataFrame, units: dict[str, list[int]], windows: dict = WINDOWS,
-              min_cases: int = MIN_CASES) -> tuple[dict[int, dict], dict]:
+              min_cases: int = MIN_CASES, doubt: dict[int, set[int]] | None = None) -> tuple[dict[int, dict], dict]:
     """The plain-language facts the site shows for each district with numbers:
       one per window (WINDOWS: all the years, and since 2017)
              reported cases in the window's first and in the latest year, and the change, beside its state's and
@@ -147,6 +150,11 @@ def summaries(rebased: pd.DataFrame, units: dict[str, list[int]], windows: dict 
              unit (the districts whose past cannot be separated: their combined numbers are real in every year), scope
              'area'; otherwise its own numbers from the first later year it was counted as it is today, beside its
              state's and India's change over those same, shorter years. None when there is no such pair of years.
+             ``doubt`` (district code -> years, from agents.flags) names the years no percentage may rest on: such a
+             year is skipped as a district's own first or last year, and an area is not used when any member's first
+             or last year is in doubt. 'begins' says why a comparison starts where it does: 'window' (the window's
+             own first year), 'borders' (the first year counted with today's borders) or 'doubt' (the window's first
+             year was filed, but is in doubt).
       rank   its place in its state by reported cases in the latest year: counts, not rates
       top    its most common offence in the latest year as a share of its cases, beside the same share for its state
     Also returns each window's settings with India's and each state's change, and India's total in every year (the
@@ -171,26 +179,30 @@ def summaries(rebased: pd.DataFrame, units: dict[str, list[int]], windows: dict 
     state_last = rebased[rebased["year"] == end].groupby("state_code")[[*CORE_CATEGORIES, "total"]].sum()
     unit_of = {m: u for u, ms in units.items() for m in ms}
 
+    doubt = doubt or {}
+
     def compare(name: str, code: int, rows: pd.DataFrame, state: int, members: list[int]) -> dict | None:
         start, bounds = starts[name], windows[name][1]
         first = at[start]
-        filed = set(rows.loc[rows["kind"] == FILED, "year"])
+        as_filed = set(rows.loc[rows["kind"] == FILED, "year"])
+        filed = as_filed - doubt.get(code, set())                               # the years a percentage may rest on
         later = sorted(y for y in filed if start < y < end)
-        since = start
+        since, begins = start, "window"
         if {start, end} <= filed:
             scope = "district"
             before, after = float(first.at[code, "total"]), float(last.at[code, "total"])
-        elif len(members) > 1 and first.index.isin(members).any() and last.index.isin(members).any():
+        elif (len(members) > 1 and first.index.isin(members).any() and last.index.isin(members).any()
+              and not any(y in doubt.get(m, ()) for m in members for y in (start, end))):
             scope = "area"
             before, after = (float(f.loc[f.index.isin(members), "total"].sum()) for f in (first, last))
         elif end in filed and later:
-            scope, since = "district", later[0]
+            scope, since, begins = "district", later[0], "doubt" if start in as_filed else "borders"
             before, after = totals(rows, since)
         else:
             return None
         change = change_of(before, after)
-        return {"scope": scope, "from_year": since, "to_year": end, "from_total": round(before, 1), "to_total": round(after, 1),
-                "change": change, "band": band_of(change, before, bounds, min_cases),
+        return {"scope": scope, "from_year": since, "to_year": end, "begins": begins, "from_total": round(before, 1),
+                "to_total": round(after, 1), "change": change, "band": band_of(change, before, bounds, min_cases),
                 "state_change": states[name][state]["change"] if since == start else change_of(*totals(state_rows[state], since)),
                 "india_change": india[name]["change"] if since == start else change_of(*totals(rebased, since))}
 
@@ -220,16 +232,21 @@ def summaries(rebased: pd.DataFrame, units: dict[str, list[int]], windows: dict 
     return out, meta
 
 
-def dataset(rebased: pd.DataFrame, dist_names: dict[int, dict], state_names: dict[int, str]) -> pd.DataFrame:
+def dataset(rebased: pd.DataFrame, dist_names: dict[int, dict], state_names: dict[int, str],
+            doubt: dict[int, set[int]] | None = None) -> pd.DataFrame:
     """The re-based panel as one plain table to download: a row per district and year, the seven offence categories
-    that exist in every year's files, their total, and how that year's numbers came about. Rows of reporting units that
-    belong to no district (a few state-level units before 2016) are left out."""
+    that exist in every year's files, their total, how that year's numbers came about, and whether the files give
+    reason to doubt them (``doubt``, from agents.flags: a filed or adjusted row answers for its own district, an
+    estimated row for the district whose row it is a share of). Rows of reporting units that belong to no district
+    (a few state-level units before 2016) are left out."""
     d = rebased[rebased["district_code"].notna()]
     codes, states = d["district_code"].astype(int), d["state_code"].astype(int)
+    rests_on = d["holder_code"].fillna(d["district_code"]).astype(int) if "holder_code" in d.columns else codes
+    in_doubt = ["yes" if int(y) in (doubt or {}).get(int(c), ()) else "no" for c, y in zip(rests_on, d["year"])]
     out = pd.DataFrame({"state_code": states, "state": states.map(lambda c: state_names.get(c, str(c))),
                         "district_code": codes, "district": codes.map(lambda c: dist_names.get(c, {}).get("name", str(c))),
                         "year": d["year"].astype(int), **{c: d[c].round(1) for c in CORE_CATEGORIES}, "total": d["total"].round(1),
-                        "how_counted": d["share_basis"].map(lambda b: HOW_COUNTED[kind_of(b)])})
+                        "how_counted": d["share_basis"].map(lambda b: HOW_COUNTED[kind_of(b)]), "in_doubt": in_doubt})
     return out.sort_values(["state", "district", "district_code", "year"], kind="stable").reset_index(drop=True)
 
 
@@ -242,11 +259,53 @@ def write_snapshot() -> Path:
     return snapshot.PATH
 
 
+def doubt_note(rows: pd.DataFrame, year: int, who: str = "this district") -> str:
+    """One doubtful district-year in plain words, from its lines of the flags file (agents.flags)."""
+    rules = set(rows["rule"])
+    if "missing_year" in rules:
+        return f"NCRB's file has no row for {who} in {year}, so there is no number for that year."
+    if "repeated_year" in rules:
+        return (f"NCRB's file repeats the {year - 1} numbers in {year} for every district of the state, so {year} is a copy, "
+                "not a count of its own.")
+    counts = rows[rows["rule"].isin(panel_flags.COUNT_RULES)].assign(gap=lambda d: (d["value"] - d["usual"]).abs())
+    parts = [f"{CATEGORY_LABELS[r.category].lower()} is {r.value:,.0f} against about {r.usual:,.0f} in the same police unit's other years"
+             for r in counts.sort_values(["gap", "category"], ascending=[False, True], kind="stable").head(2).itertuples()]
+    where = f"NCRB's file for {year}" if who == "this district" else f"NCRB's file for {who} in {year}"
+    return f"In {where}, {' and '.join(parts)}. No change is worked out from that year."
+
+
+def doubt_notes(code: int, others: list[int], plain: dict, facts: dict, flag_rows: dict, doubt: dict[int, set[int]],
+                starts: dict[str, int], end: int, nm) -> list[str]:
+    """The notes a district carries because of doubtful years. In full: every missing or repeated year of its own, and
+    each first or last year of a comparison, its own or a unit member's, that changed that comparison (``plain`` is the
+    district's summary worked out without the flags, ``facts`` with them). Its other doubtful years in one line, so a
+    reader of the chart knows which points to distrust."""
+    own = doubt.get(code, set())
+    whole = {y for y in own if set(flag_rows[(code, y)]["rule"]) & set(panel_flags.WHOLE_YEAR_RULES)}
+    full = [(code, y) for y in sorted(whole)]
+    for name, start in starts.items():
+        if plain.get(name) == facts.get(name):
+            continue
+        full += [(code, y) for y in (start, end) if y in own]
+        full += [(m, y) for m in others for y in (start, end) if y in doubt.get(m, ())]
+    full = list(dict.fromkeys(full))
+    notes = [doubt_note(flag_rows[(m, y)], y, "this district" if m == code else nm(m)) for m, y in full]
+    rest = sorted(own - whole - {y for m, y in full if m == code})
+    if rest:
+        notes.append(f"{'Other years' if len(full) > len(whole) else 'Years'} with a count more than ten times, or less than a tenth of, "
+                     f"the police unit's usual in NCRB's file: {', '.join(map(str, rest))}. No change is worked out from "
+                     f"{'them' if len(rest) > 1 else 'that year'} either.")
+    return notes
+
+
 def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_names: dict[int, dict], state_names: dict[int, str],
-          map_codes: set[int], pieces: pd.DataFrame | None = None, facts: dict[int, dict] | None = None) -> dict[str, dict]:
+          map_codes: set[int], pieces: pd.DataFrame | None = None, facts: dict[int, dict] | None = None,
+          flags: pd.DataFrame | None = None, plain: dict[int, dict] | None = None) -> dict[str, dict]:
     """One entry per district on today's map that the data or the lineage knows: measured numbers, summary, status
     and notes. A series point is [year, total, kind]: kind 0 = as filed, 1 = adjusted (the filed row minus the parts
-    that are today's districts carved out of it), 2 = estimated (a share of the row of the district it was part of)."""
+    that are today's districts carved out of it), 2 = estimated (a share of the row of the district it was part of).
+    ``flags`` is the flags file and ``plain`` the summaries worked out without it: together they tell which doubtful
+    years changed a district's comparisons, and the notes say so."""
     gave = {}
     if pieces is not None and len(pieces):
         gave = pieces.groupby("holder_code")["member_code"].agg(lambda s: sorted({int(x) for x in s})).to_dict()
@@ -261,6 +320,12 @@ def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_na
     dist["district_code"] = dist["district_code"].astype(int)
     state_now = dist.drop_duplicates("district_code").set_index("district_code")["state_code"].astype(int).to_dict()
     nm = lambda c: dist_names.get(c, {}).get("name", str(c))                                   # noqa: E731
+    flags = flags if flags is not None else pd.DataFrame(columns=panel_flags.COLUMNS)
+    doubt = panel_flags.doubtful_years(flags)
+    flag_rows = {(int(c), int(y)): g for (c, y), g in flags[flags["doubtful"].astype(int) == 1].groupby(["district_code", "year"])}
+    first_year, end = (int(dist["year"].min()), int(dist["year"].max())) if len(dist) else (0, 0)
+    starts = {name: start or first_year for name, (start, _bounds) in WINDOWS.items()}
+    empty = {**{name: None for name in WINDOWS}, "rank": None, "top": None}
     out = {}
     for code in sorted((set(dist["district_code"]) | set(map_only)) & map_codes):
         rows = dist[dist["district_code"] == code].sort_values("year")
@@ -284,6 +349,8 @@ def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_na
             kids = ", ".join(nm(m) for m in gave.get(code, [])) or "districts carved out of it later"
             notes.append(f"{len(adj)} of its {len(rows)} years ({min(adj)}-{max(adj)}) are its filed numbers minus the part that is "
                          f"today's {kids}; they are drawn lighter on the chart.")
+        summary = (facts or {}).get(code, empty)
+        notes += doubt_notes(code, others, (plain or facts or {}).get(code, empty), summary, flag_rows, doubt, starts, end, nm)
         s = by_unit.get(unit)
         if s is not None:
             status, score = ("watch" if s.watch else "no_signal"), round(float(s.score), 4)
@@ -297,7 +364,7 @@ def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_na
         out[str(code)] = {
             "code": code, "name": nm(code), "state_code": state_code, "state": state_names.get(state_code, str(state_code)),
             "unit_id": unit, "unit_members": sorted(units.get(unit, [code])), "status": status, "score": score, "peer": peer,
-            "summary": (facts or {}).get(code, {**{name: None for name in WINDOWS}, "rank": None, "top": None}),
+            "summary": summary,
             "in_files": code not in map_only,
             "latest_year": int(latest["year"]) if latest is not None else None,
             "latest_total": round(float(latest["total"]), 1) if latest is not None else None,
@@ -305,6 +372,33 @@ def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_na
             "series": [[int(r.year), round(float(r.total), 1), kind_of(r.share_basis)] for r in rows.itertuples(index=False)],
             "notes": notes}
     return out
+
+
+def doubt_meta(flags: pd.DataFrame, plain: dict[int, dict], facts: dict[int, dict], dist_names: dict[int, dict],
+               state_names: dict[int, str]) -> dict:
+    """What the Data page says about doubtful years: the rule's share, how many district-years it marks, the
+    district-years missing from the files, the copied state-years, and how many comparisons it changed (started
+    later, or not made) in each window."""
+    doubtful = flags[flags["doubtful"].astype(int) == 1] if len(flags) else flags
+
+    def place(c) -> dict:
+        d = dist_names.get(int(c), {})
+        return {"code": int(c), "name": d.get("name", str(c)), "state": state_names.get(d.get("state_code"), "")}
+
+    missing = [{**place(r.district_code), "year": int(r.year)} for r in doubtful[doubtful["rule"] == "missing_year"].itertuples()]
+    copies: dict[tuple[str, int], int] = {}
+    for r in doubtful[doubtful["rule"] == "repeated_year"].itertuples():
+        key = (place(r.district_code)["state"], int(r.year))
+        copies[key] = copies.get(key, 0) + 1
+    changed = {}
+    for name in WINDOWS:
+        after = [facts.get(c, {}).get(name) for c in plain if plain[c][name] != facts.get(c, {}).get(name)]
+        changed[name] = {"later": sum(a is not None for a in after), "none": sum(a is None for a in after)}
+    counted = doubtful[doubtful["rule"].isin(panel_flags.COUNT_RULES)].drop_duplicates(["district_code", "year"])
+    return {"share": panel_flags.DOUBT_SHARE, "district_years": int(len(counted)),
+            "missing": sorted(missing, key=lambda g: (g["year"], g["name"])),
+            "repeated": [{"state": s, "year": y, "districts": n} for (s, y), n in sorted(copies.items(), key=lambda kv: (kv[0][1], kv[0][0]))],
+            "changed": changed}
 
 
 def model_card(report_path: Path, report: dict, facts: dict, watch_year: int, data_years: list[int]) -> dict:
@@ -377,12 +471,16 @@ def main() -> None:
     map_codes = {f["properties"]["code"] for f in geo["features"]}
     pieces = pd.read_csv(unit_panel.PIECES_PATH) if unit_panel.PIECES_PATH.exists() else None
     units = {u["unit_id"]: [int(m) for m in u["members"]] for u in units_data["units"]}
-    district_facts, trends = summaries(rebased, units)
-    districts = build(rebased, units_data, scored, dist_names, state_names, map_codes, pieces, district_facts)
-    table = dataset(rebased, dist_names, state_names)
+    flags = panel_flags.read()
+    doubt = panel_flags.doubtful_years(flags)
+    plain, _ = summaries(rebased, units)                                       # as they would be without the flags
+    district_facts, trends = summaries(rebased, units, doubt=doubt)
+    districts = build(rebased, units_data, scored, dist_names, state_names, map_codes, pieces, district_facts, flags, plain)
+    table = dataset(rebased, dist_names, state_names, doubt)
     years = [int(rebased["year"].min()), int(rebased["year"].max())]
     watch_year = int(scored["label_year"].iloc[0]) if len(scored) else years[1] + 1
     meta = {**model_card(report_path, report, facts, watch_year, years), **trends,
+            "doubt": doubt_meta(flags, plain, district_facts, dist_names, state_names),
             "dataset": {"path": f"/{DATASET.relative_to(ROOT / 'frontend' / 'public').as_posix()}", "rows": len(table),
                         "districts": int(table["district_code"].nunique()), "columns": list(table.columns)}}
     app = {"meta": meta,
@@ -404,6 +502,9 @@ def main() -> None:
     for name, w in trends["trends"].items():
         print(f"India {w['from_year']}-{w['to_year']} ({name}): {w['india']['from_total']:,.0f} -> {w['india']['to_total']:,.0f} "
               f"({w['india']['change']:+.1%})")
+    print("doubtful years:", {k: v for k, v in meta["doubt"].items() if k not in ("missing", "repeated")},
+          "| missing:", ", ".join(f"{g['name']} {g['year']}" for g in meta["doubt"]["missing"]),
+          "| repeated:", ", ".join(f"{g['state']} {g['year']}" for g in meta["doubt"]["repeated"]))
 
 
 if __name__ == "__main__":

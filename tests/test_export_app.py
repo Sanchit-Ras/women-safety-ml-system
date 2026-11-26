@@ -104,11 +104,12 @@ def test_summaries_compare_like_with_like():
     assert w["states"]["1"]["change"] == 0.1702 and w["states"]["2"]["change"] == 0.3846
     assert [b["label"] for b in meta["trends"]["late"]["bands"]] == export_app.band_labels(LONG)
     t = {c: f["all"] for c, f in facts.items()}
-    assert t[1] == {"scope": "district", "from_year": 2017, "to_year": 2022, "from_total": 100.0, "to_total": 150.0,
+    assert t[1] == {"scope": "district", "from_year": 2017, "to_year": 2022, "begins": "window", "from_total": 100.0, "to_total": 150.0,
                     "change": 0.5, "band": "up 50% or more", "state_change": 0.1702, "india_change": 0.2167}
     assert t[2]["scope"] == t[3]["scope"] == "area" and (t[2]["from_total"], t[2]["to_total"], t[2]["band"]) == (100.0, 95.0, "-10% to +10%")
     assert t[2] == t[3]                                                                    # one unit, one comparison
     assert (t[4]["from_year"], t[4]["change"], t[4]["band"]) == (2019, -0.25, "down more than 10%")   # its first year as today
+    assert (t[4]["begins"], t[2]["begins"]) == ("borders", "window")
     assert (t[4]["state_change"], t[4]["india_change"]) == (0.0659, 0.1335)                # over the same, shorter years
     assert (t[5]["change"], t[5]["band"]) == (1.0, export_app.FEW_CASES) and t[6] is None
     late = {c: f["late"] for c, f in facts.items()}                                        # the second window, its own bands
@@ -121,13 +122,65 @@ def test_summaries_compare_like_with_like():
     assert facts[6]["top"]["category"] == "cruelty_by_husband" and None not in facts
 
 
+UNITS = {"u1": [1], "u23": [2, 3], "u4": [4], "u5": [5], "u6": [6]}
+
+
+def test_no_percentage_rests_on_a_doubtful_year():
+    windows = {"all": (None, RECENT)}
+    compare = lambda doubt: {c: f["all"] for c, f in export_app.summaries(small_panel(), UNITS, windows, doubt=doubt)[0].items()}   # noqa: E731
+    plain = compare(None)
+    first = compare({1: {2017}})                                               # the first year in doubt: start from the next good one
+    assert (first[1]["from_year"], first[1]["begins"], first[1]["from_total"], first[1]["change"]) == (2018, "doubt", 110.0, 0.3636)
+    assert (first[1]["state_change"], first[1]["india_change"]) != (plain[1]["state_change"], plain[1]["india_change"])   # same, shorter years
+    assert compare({1: {2017, 2018}})[1]["from_year"] == 2019                  # and the one after, when that is in doubt too
+    assert compare({1: {2022}})[1] is None                                     # the last year in doubt: no percentage at all
+    assert {c: t for c, t in first.items() if c != 1} == {c: t for c, t in plain.items() if c != 1}   # nobody else is touched
+    area = compare({3: {2017}})                                                # a member's first year in doubt: the area is not compared
+    assert plain[2]["scope"] == plain[3]["scope"] == "area" and area[2] is None and area[3] is None
+    assert compare({2: {2019}})[2] == plain[2]                                 # a doubtful year in between changes nothing
+
+
+def flag(code, year, rule, category="", value=None, usual=None, doubtful=1):
+    return {"district_code": code, "year": year, "rule": rule, "category": category, "value": value, "usual": usual,
+            "doubtful": doubtful, "message": "from the flags file"}
+
+
+def test_a_districts_notes_say_which_year_is_in_doubt_and_why():
+    flags = pd.DataFrame([flag(1, 2017, "collapse", "cruelty_by_husband", 0.0, 640.0), flag(1, 2017, "collapse", "rape", 15.0, 236.0),
+                          flag(1, 2018, "spike", "insult_to_modesty", 90.0, 4.0), flag(1, 2020, "spike", "rape", 60.0, 2.0, doubtful=0),
+                          flag(3, 2017, "collapse", "kidnapping_abduction", 2.0, 80.0), flag(5, 2021, "missing_year"),
+                          flag(6, 2019, "repeated_year")])
+    doubt = export_app.panel_flags.doubtful_years(flags)
+    assert doubt == {1: {2017, 2018}, 3: {2017}, 5: {2021}, 6: {2019}}
+    windows = {"all": (None, RECENT)}
+    plain, _ = export_app.summaries(small_panel(), UNITS, windows)
+    facts, _ = export_app.summaries(small_panel(), UNITS, windows, doubt=doubt)
+    rows = {(int(c), int(y)): g for (c, y), g in flags[flags["doubtful"] == 1].groupby(["district_code", "year"])}
+    notes = lambda code, others=(): export_app.doubt_notes(code, list(others), plain[code], facts[code], rows, doubt, {"all": 2017}, 2022,   # noqa: E731
+                                                           lambda c: f"District {c}")
+    assert notes(1) == [
+        "In NCRB's file for 2017, cruelty by husband or relatives is 0 against about 640 in the same police unit's other years and rape is "
+        "15 against about 236 in the same police unit's other years. No change is worked out from that year.",                     # the larger gap first
+        "Other years with a count more than ten times, or less than a tenth of, the police unit's usual in NCRB's file: 2018. "
+        "No change is worked out from that year either."]
+    assert notes(2, others=[3]) == ["In NCRB's file for District 3 in 2017, kidnapping and abduction is 2 against about 80 in the same "
+                                    "police unit's other years. No change is worked out from that year."]                          # why its area is not compared
+    assert notes(5) == ["NCRB's file has no row for this district in 2021, so there is no number for that year."]
+    assert notes(6) == ["NCRB's file repeats the 2018 numbers in 2019 for every district of the state, so 2019 is a copy, not a count of its own."]
+    assert notes(4) == []
+
+
 def test_the_download_table_has_a_row_per_district_and_year_and_says_how_each_was_counted():
     table = export_app.dataset(small_panel(), {1: {"name": "Alpha"}, 6: {"name": "Zeta"}}, {1: "Beta State", 2: "Alpha State"})
     assert len(table) == 36 and table["district_code"].notna().all()                       # the state unit is left out
     assert table["state"].iloc[0] == "Alpha State" and table.loc[table["district_code"] == 6, "district"].iloc[0] == "Zeta"
     counted = table.set_index(["district_code", "year"])["how_counted"]
     assert (counted[(2, 2017)], counted[(3, 2017)], counted[(3, 2022)]) == ("adjusted", "estimated", "filed")
-    assert list(table.columns[-2:]) == ["total", "how_counted"]
+    assert list(table.columns[-3:]) == ["total", "how_counted", "in_doubt"] and set(table["in_doubt"]) == {"no"}
+    panel = small_panel().assign(holder_code=None)
+    panel.loc[(panel["district_code"] == 3) & (panel["year"] < 2022), "holder_code"] = 2          # 3's estimates are shares of 2's rows
+    marked = export_app.dataset(panel, {}, {}, doubt={2: {2018}, 5: {2020}}).set_index(["district_code", "year"])["in_doubt"]
+    assert marked[marked == "yes"].index.tolist() == [(2, 2018), (3, 2018), (5, 2020)]             # a share of a doubtful row is in doubt too
 
 
 # ---- the committed files ------------------------------------------------------------------------------------------
@@ -172,6 +225,10 @@ def test_the_download_table_is_the_rebased_panel(app_data):
     assert table["district_code"].nunique() == shape["districts"] and not table.duplicated(["district_code", "year"]).any()
     assert table["total"].sum() == pytest.approx(d["total"].sum(), abs=0.05 * len(d))       # rounded to one decimal
     assert (table["how_counted"] == "filed").sum() == (d["share_basis"] == "observed").sum()
+    doubt = export_app.panel_flags.doubtful_years(export_app.panel_flags.read())
+    own = table[table["how_counted"] != "estimated"]                                       # a filed or adjusted row answers for itself
+    assert (own["in_doubt"] == "yes").tolist() == [y in doubt.get(c, ()) for c, y in zip(own["district_code"], own["year"])]
+    assert set(table["in_doubt"]) == {"yes", "no"} and (table["in_doubt"] == "yes").sum() >= (own["in_doubt"] == "yes").sum()
     assert shape["path"] == "/" + export_app.DATASET.relative_to(export_app.ROOT / "frontend" / "public").as_posix()
 
 
@@ -181,6 +238,8 @@ def test_every_summary_agrees_with_the_districts_own_numbers(app_data):
     assert (windows["long"]["from_year"], windows["recent"]["from_year"]) == (first, 2017)
     india = {y: t for y, t, _k in app_data["meta"]["india_series"]}
     assert list(india) == list(range(first, last + 1))
+    doubt = export_app.panel_flags.doubtful_years(export_app.panel_flags.read())           # no percentage rests on these years
+    assert len(doubt) > 100
     for name, m in windows.items():
         assert (india[m["from_year"]], india[m["to_year"]]) == (m["india"]["from_total"], m["india"]["to_total"])
         bounds = export_app.WINDOWS[name][1]
@@ -191,19 +250,39 @@ def test_every_summary_agrees_with_the_districts_own_numbers(app_data):
             assert t["band"] == export_app.band_of(t["change"], t["from_total"], bounds, m["min_cases"]) and t["to_year"] == last
             if t["from_year"] == m["from_year"]:
                 assert t["india_change"] == m["india"]["change"] and t["state_change"] == m["states"][str(d["state_code"])]["change"]
+            assert (t["begins"] == "window") == (t["from_year"] == m["from_year"])
             if t["scope"] == "district":                                                  # both years as filed, its own
                 assert years[t["from_year"]][2] == years[t["to_year"]][2] == export_app.FILED
                 assert (years[t["from_year"]][1], years[t["to_year"]][1]) == (t["from_total"], t["to_total"])
+                assert not {t["from_year"], t["to_year"]} & doubt.get(d["code"], set())
+                if t["begins"] == "doubt":                                                # the window's own first year was filed, and is in doubt
+                    assert years[m["from_year"]][2] == export_app.FILED and m["from_year"] in doubt[d["code"]]
             else:
                 assert len(d["unit_members"]) > 1 and t["from_year"] == m["from_year"]
+                assert not any(y in doubt.get(c, ()) for c in d["unit_members"] for y in (t["from_year"], t["to_year"]))
         compared = sum((d["summary"][name] or {}).get("from_year") == m["from_year"] for d in app_data["districts"].values())
-        assert compared > (650 if name == "long" else 700), name                          # over the window's own years
+        assert compared > (600 if name == "long" else 650), name                          # over the window's own years
     for d in app_data["districts"].values():
         s = d["summary"]
         if s["rank"]:
             assert 1 <= s["rank"]["rank"] <= s["rank"]["of"] and s["rank"]["year"] == d["latest_year"]
         if s["top"]:
             assert d["latest"][s["top"]["category"]] == max(d["latest"].values())
+
+
+def test_the_app_lists_the_doubtful_years_of_the_flags_file(app_data):
+    flags = export_app.panel_flags.read()
+    doubtful = flags[flags["doubtful"] == 1]
+    m = app_data["meta"]["doubt"]
+    assert m["share"] == export_app.panel_flags.DOUBT_SHARE
+    assert m["district_years"] == len(doubtful[doubtful["rule"].isin(["spike", "collapse"])].drop_duplicates(["district_code", "year"]))
+    gone = doubtful[doubtful["rule"] == "missing_year"]
+    assert sorted((g["code"], g["year"]) for g in m["missing"]) == sorted(zip(gone["district_code"], gone["year"])) and len(gone) > 0
+    for g in m["missing"]:                                                            # each one says so on its own page
+        notes = app_data["districts"][str(g["code"])]["notes"]
+        assert any(f"no row for this district in {g['year']}" in n for n in notes), g
+    assert sum(g["districts"] for g in m["repeated"]) == (doubtful["rule"] == "repeated_year").sum()
+    assert all(v["later"] + v["none"] > 0 for v in m["changed"].values())
 
 
 def test_the_site_quotes_the_numbers_of_the_reports(app_data):

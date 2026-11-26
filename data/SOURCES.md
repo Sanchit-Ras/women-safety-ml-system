@@ -23,8 +23,23 @@ files, not to create them.
 - **2015 comes from a different shape of file.** The India Data Portal has no 2015 district file; NCRB
   publishes it as an Excel workbook (row above). Its district rows add up to slightly less than the
   published national figures (rape 34,637 vs 34,651; kidnapping 59,081 vs 59,283; cruelty 113,256 vs
-  113,403; assault and insult exact): NCRB's district tables leave out a few state-level reporting
-  units. Within the fidelity tolerance for every core head.
+  113,403; assault and insult exact). The workbook has no row for Gaya (Bihar), and the shortfall has
+  Gaya's shape: 202 kidnappings and 147 cruelty cases, no assault or insult (Gaya filed 174 and 198
+  in 2014, 249 and 201 in 2016, and 0 and 2 assault or insult cases in those years). The missing row is the
+  likely cause; an earlier version of this note blamed "a few state-level reporting units" without
+  evidence. Within the fidelity tolerance for every core head.
+- **Years the files give reason to doubt (`panel_flags.csv`, rebuilt on every build).** Three rules,
+  none of which changes a count. (1) A police unit's count for one offence is more than ten times, or
+  less than a tenth of, that unit's usual over its other years: 413 such counts (Bareilly's cruelty
+  cases read 0, 42, 355, 640, 891, 1,155 from 2017 to 2022; Ranchi's total is 201 in 2016, 49 in 2017
+  and 420 in 2018). A unit is followed across files, so the 2015 and 2016 files are checked too.
+  (2) A district has no row at all in one year: Nicobars 2007, West Karbi Anglong 2014, Gaya 2015,
+  Amroha 2022. (3) A year is a copy of the year before: West Bengal 2019, where 32 of the state's 34
+  police units with ten or more cases file exactly their 2018 numbers. A district-year is marked
+  doubtful when it is missing or copied, or when the cases in question are at least 10% of the
+  district's total that year (10% is the smallest step of the site's colour scale): 358 district-years.
+  The site works out no percentage from a doubtful year: a comparison starts from the next good
+  year, or is not made, and the district's page says which year and why.
 - **Three schemas.** The category set changed in 2016 and again in 2017. A verified crosswalk
   maps every era down to the seven categories that exist in all three. Finer-grained columns are
   preserved but excluded from the modelled total, with one reviewed exception (next point).

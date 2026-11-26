@@ -16,9 +16,15 @@ exist). This module checks what needs context, and writes the outcome to ``recor
                     (a district reporting 1 kidnapping after years of 140). A missing value coded as zero
                     looks exactly like this.
 
+A unit is followed across files where it can be recognised: by its name in the two files without codes
+(2001-2014 and the 2015 workbook), by its district code and circle in the 2016 and 2017+ files. So the single
+year of the 2015 file and of the 2016 file is checked against the unit's other years too.
+
 Flags never change a count. A flagged record is ``escalated`` (kept, visible in the queue); an unflagged,
 resolved record is ``valid``. Records the loader already escalated (an empty count cell) stay escalated.
 Escalations are keyed by the raw row (era, source_file, source_row), so a rebuild queues nothing twice.
+``agents.flags`` turns the spike and collapse marks into facts about a district and a year, which is what
+the site compares.
 """
 from __future__ import annotations
 
@@ -40,7 +46,8 @@ def era_years(conn) -> dict[str, tuple[int, int]]:
     return {r["era"]: (int(r["first_year"]), int(r["last_year"])) for r in conn.execute("SELECT era, first_year, last_year FROM eras")}
 
 
-def _records(conn, era: str | None) -> pd.DataFrame:
+def load_records(conn, era: str | None = None) -> pd.DataFrame:
+    """Every record with its source row and its seven counts: what the rules below, and agents.flags, read."""
     sql = ("SELECT r.id, r.raw_row_id, r.era, r.state, r.district, r.registration_circle, r.state_code, r.district_code, "
            "r.year, r.validation_status, w.source_file, w.source_row, " + ", ".join(f"r.{c}" for c in CORE_CATEGORIES)
            + " FROM records r JOIN raw_rows w ON w.id = r.raw_row_id")
@@ -50,16 +57,17 @@ def _records(conn, era: str | None) -> pd.DataFrame:
     return pd.DataFrame([dict(r) for r in conn.execute(sql, params)])
 
 
-def _unit_key(df: pd.DataFrame) -> pd.Series:
-    """What 'the same reporting unit' means: the normalised (state, unit) name in 2001-14, the
-    (district code, circle) pair in the 2016+ files."""
+def unit_key(df: pd.DataFrame) -> pd.Series:
+    """What 'the same reporting unit' means, across files: the normalised (state, unit) name in the two files
+    without codes (2001-14 and the 2015 workbook), the (district code, circle) pair in the 2016+ files. The era
+    is not in the key, so a unit's year in a one-year file joins its years in the neighbouring file."""
     keys = []
     for era, state, district, code, circle in zip(df["era"], df["state"], df["district"], df["district_code"],
                                                   df["registration_circle"]):
         if era in NAME_KEYED_ERAS:
-            keys.append(f"{era}|{norm_state(state)}|{norm(district)}")
+            keys.append(f"name|{norm_state(state)}|{norm(district)}")
         else:
-            keys.append(f"{era}|{'' if pd.isna(code) else int(code)}|{norm(circle or '')}")
+            keys.append(f"code|{'' if pd.isna(code) else int(code)}|{norm(circle or '')}")
     return pd.Series(keys, index=df.index, dtype=object)
 
 
@@ -68,26 +76,27 @@ def spikes(df: pd.DataFrame) -> dict[int, list[dict]]:
     over the other years is a spike; a point below a tenth of a median that is itself at least SPIKE_MIN is
     a collapse. Both are flags for a human: a wave, a reform, a typo and a missing value all look like this."""
     found: dict[int, list[dict]] = {}
-    unit = _unit_key(df)
-    for cat in CORE_CATEGORIES:
-        for _, g in df.groupby(unit):
-            if len(g) < MIN_YEARS_FOR_SPIKE:
-                continue
+    for _, g in df.groupby(unit_key(df)):
+        if len(g) < MIN_YEARS_FOR_SPIKE:
+            continue
+        ids, years = g["id"].to_numpy(), g["year"].to_numpy()
+        for cat in CORE_CATEGORIES:
             values = g[cat].to_numpy(dtype=float)
-            for pos, (idx, v) in enumerate(zip(g.index, values)):
+            if values.max() < SPIKE_MIN:                    # no count can be a spike and no median can reach SPIKE_MIN
+                continue
+            for pos, v in enumerate(values):
                 median = float(np.median(np.delete(values, pos)))
-                year = int(df.at[idx, "year"])
-                if v >= SPIKE_MIN and v > SPIKE_FACTOR * max(median, 1.0):
-                    found.setdefault(int(df.at[idx, "id"]), []).append(
-                        {"rule": "spike", "field": cat, "message": f"{int(v)} in {year} vs a median of {median:g} over the unit's other years"})
-                elif median >= SPIKE_MIN and v * SPIKE_FACTOR < median:
-                    found.setdefault(int(df.at[idx, "id"]), []).append(
-                        {"rule": "collapse", "field": cat, "message": f"{int(v)} in {year} vs a median of {median:g} over the unit's other years"})
+                rule = ("spike" if v >= SPIKE_MIN and v > SPIKE_FACTOR * max(median, 1.0)
+                        else "collapse" if median >= SPIKE_MIN and v * SPIKE_FACTOR < median else None)
+                if rule:                                    # value and usual: the two numbers, for anything that reads the flag
+                    found.setdefault(int(ids[pos]), []).append(
+                        {"rule": rule, "field": cat, "value": int(v), "usual": median,
+                         "message": f"{int(v)} in {int(years[pos])} vs a median of {median:g} over the unit's other years"})
     return found
 
 
 def validate(conn, era: str | None = None) -> dict:
-    df = _records(conn, era)
+    df = load_records(conn, era)
     if df.empty:
         return {"records": 0}
     violations: dict[int, list[dict]] = {}
@@ -113,7 +122,7 @@ def validate(conn, era: str | None = None) -> dict:
             add(df.at[idx, "id"], {"rule": "year_in_era", "field": "year", "message": f"{df.at[idx, 'year']} is outside {lo}-{hi}"})
 
     # duplicates: same unit, same year
-    dup = pd.Series([f"{k}|{y}" for k, y in zip(_unit_key(df), df["year"])], index=df.index).duplicated(keep=False)
+    dup = pd.Series([f"{k}|{y}" for k, y in zip(unit_key(df), df["year"])], index=df.index).duplicated(keep=False)
     for idx in df.index[dup]:
         add(df.at[idx, "id"], {"rule": "duplicate_key", "field": "year", "message": "another record has the same unit and year; both kept, the panel sums them"})
 

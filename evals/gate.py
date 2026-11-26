@@ -10,7 +10,8 @@ The checks, and what each one stops:
                                                                               the evidence (evals.metrics.pick_cut)
   the latest report measured the prompt versions in code                      a new prompt version pushed before a
                                                                               report has measured it
-  the committed panels equal the ones rebuilt from the committed inputs       data/panel_*.parquet drifting from the
+  the committed panels equal the ones rebuilt from the committed inputs       data/panel_*.parquet and the flags file
+                                                                              (data/panel_flags.csv) drifting from the
                                                                               decision files that produce them
 
     python -m evals.gate [--keep DIR]        # --keep leaves the rebuilt store and panels in DIR for inspection
@@ -27,11 +28,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from agents import orchestrator, prompts, store
+from agents import flags, orchestrator, prompts, store
 from evals import run_evals
 
 ROOT = Path(__file__).resolve().parents[1]
 PANELS = {"panel_observed": ROOT / "data" / "panel_observed.parquet", "panel_rebased": ROOT / "data" / "panel_rebased.parquet"}
+FLAGS = flags.PATH                    # derived like the panels, and compared the same way
 FLOORS = {"coverage_all": 0.99, "resolution_precision_automatic": 0.90}
 
 
@@ -50,7 +52,7 @@ def frames_equal(a: pd.DataFrame, b: pd.DataFrame, atol: float = 1e-6) -> tuple[
         return False, "columns differ"
     if len(a) != len(b):
         return False, f"{len(a)} rows committed, {len(b)} rebuilt"
-    keys = [c for c in ("unit_id", "state_code", "district_code", "year") if c in a.columns]
+    keys = [c for c in ("unit_id", "state_code", "district_code", "year", "rule", "category", "message") if c in a.columns]
     a, b = a.sort_values(keys).reset_index(drop=True), b.sort_values(keys).reset_index(drop=True)
     for c in a.columns:
         if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c]):
@@ -118,6 +120,8 @@ def run(workdir: Path) -> list[dict]:
     finally:
         conn.close()
     panels = {k: frames_equal(df, pd.read_parquet(workdir / f"{k}.parquet")) for k, df in committed.items()}
+    panels["panel_flags"] = (frames_equal(flags.read(FLAGS), flags.read(workdir / FLAGS.name)) if FLAGS.exists()
+                             else (False, f"{FLAGS.name} is not committed"))
     return checks(m, dict(prompts.VERSIONS), latest_report(), panels)
 
 

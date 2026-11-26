@@ -48,17 +48,26 @@ def test_a_district_carries_both_comparisons_and_the_list_their_map_colours(clie
     assert (recent["scope"], recent["from_year"], recent["to_year"]) == ("district", 2017, 2022) and recent["band"] in labels["recent"]
     assert (recent["from_total"], recent["to_total"]) == (by_year[2017], by_year[2022])
     assert round((recent["to_total"] - recent["from_total"]) / recent["from_total"], 4) == recent["change"]
-    assert (long["scope"], long["from_year"]) == ("area", 2001) and long["band"] in labels["long"]   # 2001 only as a whole area
-    assert long["india_change"] == w["long"]["india"]["change"] and recent["india_change"] == w["recent"]["india"]["change"]
+    assert (recent["begins"], long["begins"], long["scope"], long["from_year"]) == ("window", "borders", "district", 2017)
+    assert any("North East in 2001" in n for n in d["notes"])     # its area is not compared from 2001: a member's 2001 figure is in doubt
+    area = client.get("/district/32").json()["summary"]["long"]    # Gurdaspur: 2001 only together with Pathankot, carved out of it
+    assert (area["scope"], area["from_year"], area["begins"]) == ("area", 2001, "window") and area["band"] in labels["long"]
+    assert area["india_change"] == w["long"]["india"]["change"] and recent["india_change"] == w["recent"]["india"]["change"]
     assert d["summary"]["rank"]["of"] == 11 and d["latest"][d["summary"]["top"]["category"]] == max(d["latest"].values())
     assert client.get("/district/689").json()["summary"] == {"long": None, "recent": None, "rank": None, "top": None}
     listed = {x["code"]: x for s in client.get("/districts").json()["states"] for x in s["districts"]}
-    assert (listed[671]["long_band"], listed[671]["recent_band"]) == (long["band"], recent["band"])
+    assert (listed[671]["long_band"], listed[671]["recent_band"]) == (None, recent["band"]) and listed[32]["long_band"] == area["band"]
     assert listed[689]["long_band"] is listed[689]["recent_band"] is None
     warangal = client.get("/district/522").json()["summary"]["long"]               # counted with today's borders from 2019
     assert warangal["from_year"] > 2001 and listed[522]["long_band"] is None             # so not coloured on the 22-year map
     for n in w:
         assert {x[f"{n}_band"] for x in listed.values()} <= labels[n] | {None}
+    ranchi = client.get("/district/339").json()                    # NCRB's 2017 figure for Ranchi is a fraction of every other year's
+    assert (ranchi["summary"]["recent"]["begins"], ranchi["summary"]["recent"]["from_year"]) == ("doubt", 2018)
+    assert any(n.startswith("In NCRB's file for 2017") for n in ranchi["notes"]) and listed[339]["recent_band"] is None
+    doubt = m["doubt"]                                             # the rule, and what it leaves out, for the Data page
+    assert doubt["share"] == 0.1 and {(g["name"], g["year"]) for g in doubt["missing"]} >= {("Gaya", 2015), ("Amroha", 2022)}
+    assert {(g["state"], g["year"]) for g in doubt["repeated"]} == {("West Bengal", 2019)}
     assert m["dataset"]["path"].endswith(".csv") and m["dataset"]["rows"] > 16000
 
 
