@@ -20,7 +20,7 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,d n haveli,26,dn haveli,465,Dadra And Nagar Haveli,district,llm,465,district,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,delhi,7,caw,,,not_a_district,unresolved,,unknown,1,0,Police unit with no district geography; counted in the state's unallocated bucket.
 2001_2014,delhi,7,grprly,79,New Delhi,railway,llm,79,railway,0.85,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
-2001_2014,delhi,7,metro rail,82,North West,railway,fuzzy,82,railway,0.9,0,Delhi Metro Rail Police. The 2016-22 files file 'Metro' under North West (82); counted there in every era so the series has no artificial jump.
+2001_2014,delhi,7,metro rail,82,North West,railway,fuzzy,82,district,0.9,0,Delhi Metro Rail Police. The 2016-22 files file 'Metro' under North West (82); counted there in every era so the series has no artificial jump.
 2001_2014,delhi,7,stf,,,not_a_district,unresolved,,unknown,1,0,Police unit with no district geography; counted in the state's unallocated bucket.
 2001_2014,gujarat,24,ahmedabad commr,438,Ahmadabad,commissionerate,llm,438,commissionerate,1.0,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,gujarat,24,ahwadang,444,Dang,district,fuzzy,444,district,0.9,0,Ahwa is the HQ town of Dang district.
@@ -31,18 +31,18 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,gujarat,24,palanpur,441,Banas Kantha,headquarters_town,llm,441,headquarters_town,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,gujarat,24,wrly,,,railway,llm,,railway,0.85,0,"Western Railway police, state-wide: no single district. Counted in the state's unallocated bucket."
 2001_2014,haryana,6,ip haryana,,,not_a_district,llm,,not_a_district,0.9,0,"I&P = Irrigation & Power police unit (2013 only); Panchkula has its own row every year, so this is not Panchkula."
-2001_2014,haryana,6,irrigation power,,,not_a_district,fuzzy,,not_a_district,1,0,"Irrigation & Power police unit, same as 'I&P Haryana' (2013). Not a district; Gurugram was a fuzzy accident ('irrigation and power' is a circle filed under Gurugram)."
-2001_2014,himachal pradesh,2,baddipolicedist,25,Solan,circle,fuzzy,25,circle,0.9,0,Baddi police district lies inside Solan district.
+2001_2014,haryana,6,irrigation power,,,not_a_district,fuzzy,62,district,0.95,1,"Irrigation & Power police unit, same as 'I&P Haryana' (2013). Not a district; Gurugram was a fuzzy accident ('irrigation and power' is a circle filed under Gurugram)."
+2001_2014,himachal pradesh,2,baddipolicedist,25,Solan,circle,fuzzy,25,district,0.9,0,Baddi police district lies inside Solan district.
 2001_2014,himachal pradesh,2,lahaul spiti,21,Lahul And Spiti,district,fuzzy,21,district,0.95,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,himachal pradesh,2,lahaulspiti,21,Lahul And Spiti,rename,llm,21,rename,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,jammu kashmir,1,border,,,not_a_district,llm,,not_a_district,0.8,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,jammu kashmir,1,border district,,,not_a_district,llm,,not_a_district,0.8,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,jammu kashmir,1,crime kashmir,,,not_a_district,unresolved,,unknown,1,0,Police unit with no district geography; counted in the state's unallocated bucket.
-2001_2014,jammu kashmir,1,crime srinagar,13,Srinagar,circle,rule,13,circle,1,0,"Counted in Srinagar (13), the same way the 2016-22 files file 'Crime Jammu' under Jammu. ('srinagar' had landed in the kind column by mistake.)"
+2001_2014,jammu kashmir,1,crime srinagar,13,Srinagar,circle,unresolved,,unknown,1,0,"Counted in Srinagar (13), the same way the 2016-22 files file 'Crime Jammu' under Jammu. ('srinagar' had landed in the kind column by mistake.)"
 2001_2014,jammu kashmir,1,railways,5,Jammu,railway,llm,5,railway,0.7,0,Filed under Jammu in the 2016-22 files; same here.
 2001_2014,jammu kashmir,1,railways kmr,5,Jammu,railway,llm,5,railway,0.7,0,Filed under Jammu in the 2016-22 files; same here.
 2001_2014,karnataka,29,bangalore commr,525,Bengaluru Urban,commissionerate,llm,525,commissionerate,1.0,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
-2001_2014,karnataka,29,bangalore rural,526,Bengaluru Rural,district,geometry,,district,1,1,"Bengaluru Rural (526), not Ramanagara: 'ramanagar' has its own row from 2008. The 2016-22 files carry no code 526 (the 'Bengaluru District' circle sits under 525 Bengaluru Urban); both facts are lineage edges."
+2001_2014,karnataka,29,bangalore rural,526,Bengaluru Rural,district,geometry,631,district,0.582,1,"Bengaluru Rural (526), not Ramanagara: 'ramanagar' has its own row from 2008. The 2016-22 files carry no code 526 (the 'Bengaluru District' circle sits under 525 Bengaluru Urban); both facts are lineage edges."
 2001_2014,karnataka,29,belgaum,527,Belagavi,district,geometry,527,district,0.987,0,Accepted as proposed; the old polygon lies mostly inside this district.
 2001_2014,karnataka,29,bellary,528,Ballari,rename,llm,528,rename,1.0,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,karnataka,29,bijapur,530,Vijayapura,district,geometry,530,district,0.991,0,Accepted as proposed; the old polygon lies mostly inside this district.
@@ -67,9 +67,9 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,manipur,14,imphaleast,255,Imphal East,district,fuzzy,255,district,0.952,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,manipur,14,imphalwest,256,Imphal West,district,fuzzy,256,district,0.952,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,meghalaya,17,garo hills south w,663,South West Garo Hills,circle,llm,663,circle,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
-2001_2014,meghalaya,17,jaintia hills,275,West Jaintia Hills,district,geometry,,district,1,1,"Undivided Jaintia Hills 2001-2012 kept the old code 275 (West Jaintia Hills, HQ Jowai); 657 East is the new code, split from 2013 is a lineage edge."
+2001_2014,meghalaya,17,jaintia hills,275,West Jaintia Hills,district,geometry,657,district,0.502,1,"Undivided Jaintia Hills 2001-2012 kept the old code 275 (West Jaintia Hills, HQ Jowai); 657 East is the new code, split from 2013 is a lineage edge."
 2001_2014,meghalaya,17,khasi hills south w,658,South West Khasi Hills,district,fuzzy,658,district,0.927,0,Accepted as proposed; spelling variant of the same district.
-2001_2014,mizoram,15,spl traffic,,,not_a_district,llm,261,not_a_district,0.8,1,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
+2001_2014,mizoram,15,spl traffic,,,not_a_district,llm,,not_a_district,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,mizoram,15,traffic ps,,,not_a_district,llm,,not_a_district,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,odisha,21,malkangir,364,Malkangiri,district,fuzzy,364,district,0.947,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,odisha,21,nowrangpur,366,Nabarangpur,rename,llm,366,rename,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
@@ -81,13 +81,13 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,punjab,3,sas ngr,608,S.A.S Nagar,rename,llm,608,rename,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,rajasthan,8,discom,,,not_a_district,llm,,not_a_district,0.8,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,rajasthan,8,grp,,,railway,llm,,railway,0.85,0,"Railway police, state-wide (GRP circles exist under several districts in 2016-22): no single district. Unallocated bucket."
-2001_2014,rajasthan,8,jaipur rural,783,Jaipur (Gramin),circle,llm,102,circle,0.95,1,Jaipur Gramin (783) is today's district for the rural area; the 2017-22 pooling under Jaipur (102) is a lineage fact.
+2001_2014,rajasthan,8,jaipur rural,783,Jaipur (Gramin),circle,llm,783,circle,0.95,0,Jaipur Gramin (783) is today's district for the rural area; the 2017-22 pooling under Jaipur (102) is a lineage fact.
 2001_2014,tamil nadu,33,chengai,730,Chengalpattu,rename,llm,730,rename,0.85,0,"Old Chengalpattu police district, roughly today's Chengalpattu district (730, created 2019)."
-2001_2014,tamil nadu,33,chennaisuburban,568,Chennai,circle,fuzzy,568,circle,0.9,0,"Chennai Suburban police district (2008-10), not the railway unit ('Chennai Rly.' is separate). Absorbed by Greater Chennai Police in 2011; area mostly inside today's Chennai district."
+2001_2014,tamil nadu,33,chennaisuburban,568,Chennai,circle,fuzzy,568,district,0.9,0,"Chennai Suburban police district (2008-10), not the railway unit ('Chennai Rly.' is separate). Absorbed by Greater Chennai Police in 2011; area mostly inside today's Chennai district."
 2001_2014,tamil nadu,33,cyber cell,,,not_a_district,unresolved,,unknown,1,0,Police unit with no district geography; counted in the state's unallocated bucket.
 2001_2014,tamil nadu,33,thoothugudi,594,Tuticorin,district,fuzzy,594,district,0.909,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,tamil nadu,33,viluppuram,596,Villupuram,district,fuzzy,596,district,0.9,0,Accepted as proposed; spelling variant of the same district.
-2001_2014,tripura,16,sipahijala,653,Sepahijala,rename,llm,653,circle,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
+2001_2014,tripura,16,sipahijala,653,Sepahijala,rename,llm,653,rename,1,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,uttar pradesh,9,bhim nagar,659,Sambhal,rename,llm,659,rename,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,uttar pradesh,9,chitrakoot dham,136,Chitrakoot,district,fuzzy,136,district,0.9,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,uttar pradesh,9,csm nagar,640,Amethi,rename,llm,640,rename,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
@@ -97,10 +97,10 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,uttar pradesh,9,panchshil nagar,661,Hapur,rename,llm,661,rename,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,uttar pradesh,9,prabuddh nagar,660,Shamli,rename,llm,660,rename,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,uttar pradesh,9,ramabai nagar,156,Kanpur Dehat,rename,llm,156,rename,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
-2001_2014,uttar pradesh,9,stravidasnagar,179,Bhadohi,rename,llm,182,rename,0.85,1,Sant Ravidas Nagar = Bhadohi (renamed 2014; the 2014 row 'bhadohi' continues it). Old map polygon 93% inside 179.
+2001_2014,uttar pradesh,9,stravidasnagar,179,Bhadohi,rename,llm,,unknown,0.3,1,Sant Ravidas Nagar = Bhadohi (renamed 2014; the 2014 row 'bhadohi' continues it). Old map polygon 93% inside 179.
 2001_2014,west bengal,19,24 parganas north,303,North 24 Parganas,district,fuzzy,303,district,0.971,0,Accepted as proposed; spelling variant of the same district.
 2001_2014,west bengal,19,24 parganas south,304,South 24 Parganas,district,fuzzy,304,district,0.971,0,Accepted as proposed; spelling variant of the same district.
-2001_2014,west bengal,19,asansol,704,Paschim Bardhaman,commissionerate,fuzzy,704,commissionerate,0.9,0,Asansol-Durgapur Police Commissionerate; Asansol is the HQ of Paschim Bardhaman.
+2001_2014,west bengal,19,asansol,704,Paschim Bardhaman,commissionerate,fuzzy,704,district,0.9,0,Asansol-Durgapur Police Commissionerate; Asansol is the HQ of Paschim Bardhaman.
 2001_2014,west bengal,19,bdn cp,303,North 24 Parganas,commissionerate,llm,303,commissionerate,0.85,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,west bengal,19,bkp cp,303,North 24 Parganas,commissionerate,llm,303,commissionerate,0.9,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,west bengal,19,burdwan,306,Purba Bardhaman,district,fuzzy,306,district,0.9,0,"Undivided Burdwan kept the old code 306 (Purba Bardhaman, HQ Bardhaman town); 704 Paschim Bardhaman is the new code, split recorded in lineage."
@@ -108,7 +108,7 @@ era,state,state_code,unit,gold_code,gold_name,gold_kind,proposed_stage,proposed_
 2001_2014,west bengal,19,midnapur,318,Paschim Medinipur,district,llm,,rename,0.8,1,"Undivided Midnapore, 2001 only; HQ Midnapore town is in Paschim Medinipur (318). Split into 318/317 from 2002 is a lineage edge."
 2001_2014,west bengal,19,paschim midnapur,318,Paschim Medinipur,rename,llm,318,rename,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
 2001_2014,west bengal,19,purab midnapur,317,Purba Medinipur,rename,llm,317,rename,0.95,0,Accepted as proposed; reasoning checked against the 2016-22 filing and the old map.
-2001_2014,west bengal,19,siliguripc,309,Darjeeling,commissionerate,fuzzy,309,commissionerate,0.952,0,Siliguri Police Commissionerate; Siliguri is in Darjeeling district.
+2001_2014,west bengal,19,siliguripc,309,Darjeeling,commissionerate,fuzzy,309,district,0.952,0,Siliguri Police Commissionerate; Siliguri is in Darjeeling district.
 2015,assam,18,haren,710,West Karbi Anglong,district,fuzzy,710,district,0.909,0,"Hamren police district, inside West Karbi Anglong (as the 2012-14 'hamren' rows)."
 2015,assam,18,n c hills,299,Dima Hasao,rename,llm,299,rename,0.99,0,"N.C. Hills = North Cachar Hills, renamed Dima Hasao (299); the same call as 'nchills' in 2001-14."
 2015,assam,18,s t f,,,not_a_district,llm,,not_a_district,0.95,0,Special Task Force: a state-level unit with no district geography; unallocated bucket.

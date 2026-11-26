@@ -101,7 +101,7 @@ export default function Data() {
               and insult, so they are counted there. Without them the count would lose more of these cases every year, as the
               police moved them to the new law; with them, 2001 and 2022 measure the same thing.</li>
             <li>Old place names ("Cuddapah", "ST.RAVIDASNAGAR", "GUNTAKAL RLY.") were matched to today's districts by rules,
-              fuzzy matching and a language model with guards and human review: 98.5% of 989 old names are placed on a
+              fuzzy matching and a language model with guards and human review: 98.4% of 989 old names are placed on a
               district (the rest are railway police and similar units that belong to no district). How often each step was
               right is measured separately, against an answer key.</li>
             <li>When a district split, the new district's earlier years are estimated from its share of its parent's crimes, and

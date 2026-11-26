@@ -192,7 +192,8 @@ def acceptance(gold: pd.DataFrame, stage: str, in_code: float | None) -> dict:
     observed score: answers taken, the wrong ones among them, the rest still sent to a human. Then the rule's cut,
     whether the cut in code makes the same calls, and two checks on choosing a cut from the answers it is graded on:
     the rule re-run without each answer in turn (does a single answer move it?), and each answer graded by the cut
-    chosen without it (an estimate for names the cut has not seen)."""
+    chosen without it (an estimate for names the cut has not seen). ``not_looser``: the cut in code takes no answer the
+    rule's cut would not take (a stricter cut in code is allowed: decision of 2026-11-26)."""
     a = _scored(gold, stage)
     points = []
     for cut in sorted(a["score"].unique(), reverse=True):
@@ -217,6 +218,7 @@ def acceptance(gold: pd.DataFrame, stage: str, in_code: float | None) -> dict:
     k = sum(held_out)
     return {"answers": len(a), "right": int(a["right"].sum()), "points": points, "pick": pick, "in_code": in_code,
             "same_calls": bool((_takes(a, stage, pick) == _takes(a, stage, in_code)).all()),
+            "not_looser": bool((~_takes(a, stage, in_code) | _takes(a, stage, pick)).all()),
             "accepted": len(took), "wrong_accepted": wrong,
             "drop_one_runs": len(a), "drop_one_same_calls": len(a) - len(moves), "drop_one_moves": moves,
             "held_out_accepted": len(held_out), "held_out_right": k,
@@ -302,6 +304,18 @@ def operations(conn) -> dict:
 
 # ---- re-basing sensitivity ------------------------------------------------------------------------------------------
 
+def _groups_at(e: dict, t: float) -> bool:
+    """Whether an edge of data/stable_units.json groups at threshold t, by agents.rebase's own rule: a late pooling
+    always groups and an edge the old map gives no land never does, whatever its share; otherwise share >= t (with the
+    same float slack)."""
+    why = e.get("why", "")
+    if why.startswith("late pooling"):
+        return True
+    if why.startswith("the old map gives this holder no land"):
+        return False
+    return e["share"] >= t - 1e-9 if e["share"] is not None else bool(e["grouped"])
+
+
 def rebasing_sensitivity(units_path: Path = lineage.UNITS_PATH, thresholds: tuple = THRESHOLDS) -> dict:
     su = json.loads(Path(units_path).read_text(encoding="utf-8"))
     edges, members = su["meta"]["edges"], [m for u in su["units"] for m in u["members"]]
@@ -309,7 +323,7 @@ def rebasing_sensitivity(units_path: Path = lineage.UNITS_PATH, thresholds: tupl
     out = {}
     for t in thresholds:
         rows = [{"verified": "1", "kind": e["kind"], "parent_code": str(e["parent_code"]), "child_code": str(e["child_code"]), "year": str(e["year"])}
-                for e in edges if (e["share"] >= t if e["share"] is not None else e["grouped"])]
+                for e in edges if _groups_at(e, t)]
         units = lineage.build_units(rows, nodes, {})
         out[str(t)] = {"grouping_edges": len(rows), "groups": len(units), "largest": max(len(u["members"]) for u in units)}
     return out

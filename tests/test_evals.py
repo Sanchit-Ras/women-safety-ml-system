@@ -135,10 +135,13 @@ def test_acceptance_picks_the_lowest_cut_that_passes_the_rule_and_checks_itself_
     assert (out["held_out_accepted"], out["held_out_right"]) == (27, 25)                  # w1 and w2 each accepted by a cut chosen without them
     looser = metrics.acceptance(scored(rows), "llm", 0.9)
     assert not looser["same_calls"] and [w["unit"] for w in looser["wrong_accepted"]] == ["w1", "w2"]
+    assert not looser["not_looser"] and out["not_looser"]                                # a looser cut fails, the rule's own passes
+    stricter = metrics.acceptance(scored(rows), "llm", 0.99)
+    assert stricter["not_looser"] and not stricter["same_calls"]                       # a stricter cut than the rule's is allowed
     few = metrics.acceptance(scored([("geometry", 1.0, "district", True, f"g{i}") for i in range(7)]), "geometry", None)
     assert few["pick"] is None and few["same_calls"] and few["accepted"] == 0             # 7 answers: too few for any cut
     text = "\n".join(run_evals._acceptance_lines({"llm": out, "geometry": few}))
-    assert "| 0.95 (in code) | 25 | 0 | 4 | 100.0% |" in text and "| geometry | 7 | 7 | none | none | yes | 0 | 0 |" in text
+    assert "| 0.95 (in code) | 25 | 0 | 4 | 100.0% |" in text and "| geometry | 7 | 7 | none | none | yes | yes | 0 | 0 |" in text
     assert "without w1 (0.90, wrong) the cut is 0.90" in text and "25 of 27 accepted answers right" in text
 
 
@@ -157,3 +160,30 @@ def test_escalation_counts_what_went_to_a_human_and_what_the_cuts_would_take(tmp
     out = metrics.escalation(store.connect(tmp_path / "t.db"), path, gold=g)["2001_2014"]
     assert (out["units"], out["needed_review"], out["rate"]) == (5, 3, 0.6)                # b, c and the held lookup; d never reached a human
     assert (out["accepted_by_cut"], out["wrong_accepted"], out["with_cut"], out["rate_with_cut"]) == (2, 1, 1, 0.2)   # the held lookup has no cut
+
+
+def test_the_answer_key_rebuilds_from_the_committed_records_alone(tmp_path):
+    """The frozen key's proposals come from the record the review saw (evals/gold/proposals_before_review.csv), so a
+    store with no model cache rebuilds them exactly: nothing depends on which later answer the cache kept."""
+    import math
+
+    from agents import store
+    from evals import gold
+
+    built = gold.build_districts(store.connect(tmp_path / "empty.db"))
+    key = pd.read_csv(gold.DISTRICTS_PATH, dtype=str, keep_default_na=False)
+
+    def norm(v):
+        if v is None or (isinstance(v, float) and math.isnan(v)) or str(v) in ("", "nan", "<NA>", "None"):
+            return ""
+        try:
+            return f"{float(v):.6g}"
+        except ValueError:
+            return str(v)
+
+    cols = ["proposed_stage", "proposed_code", "proposed_kind", "proposed_confidence", "corrected", "gold_code"]
+    got = {(r["era"], r["state"], r["unit"]): r for r in built.to_dict("records")}
+    assert set(got) == {(r["era"], r["state"], r["unit"]) for r in key.to_dict("records")}
+    for r in key.to_dict("records"):
+        assert {c: norm(r[c]) for c in cols} == {c: norm(got[(r["era"], r["state"], r["unit"])][c]) for c in cols}, r["unit"]
+

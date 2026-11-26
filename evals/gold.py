@@ -2,8 +2,14 @@
 
 ``evals/gold/districts.csv``  every unit-map row that went through human review (the automatic identity stages
     exact/circle/rule/successor and answers accepted without review by the cut are not in it): the verified code
-    and kind, the stage that proposed, and the
-    original automatic proposal where it differed, recovered from the LLM cache or the row's own reason.
+    and kind, the stage that proposed, and the original automatic proposal where it differed. The proposal is read
+    from ``evals/gold/proposals_before_review.csv``: for the 2001-2014 file the decision record as the review of
+    4 Oct 2026 saw it (data/unit_map.csv at commit 30228a2), for the 2015 workbook the model's cached answers and the
+    fuzzy stage's reason as they stood when it was resolved; a row it lacks is recovered from the LLM cache or the
+    row's own reason. Corrections made in the audit of 2026-11-26 (``proposed_by`` 'audit:...') are not review
+    decisions and are left out. The record matters: the cache keeps the latest answer to a name (for four names a later
+    question about the 2015 file), and a person's edit can overwrite the reason a proposal was read from; until
+    2026-11-26, 8 rows of the key carried such a proposal instead of the one that was reviewed.
     ``corrected = 1`` marks the rows where the automatic stage was wrong: those are the hard ones.
 ``evals/gold/records.csv``    100 source rows sampled across the four files with the record the pipeline built from
     each and the source cells that fed every count, for a checker to confirm (``verified``) or correct;
@@ -33,6 +39,7 @@ from data_ingestion.normalize import norm
 ROOT = Path(__file__).resolve().parents[1]
 GOLD_DIR = ROOT / "evals" / "gold"
 DISTRICTS_PATH = GOLD_DIR / "districts.csv"
+BEFORE_REVIEW_PATH = GOLD_DIR / "proposals_before_review.csv"
 RECORDS_PATH = GOLD_DIR / "records.csv"
 DISTRICT_COLUMNS = ["era", "state", "state_code", "unit", "gold_code", "gold_name", "gold_kind", "proposed_stage",
                     "proposed_code", "proposed_kind", "proposed_confidence", "corrected", "reviewer_note"]
@@ -62,8 +69,17 @@ def cached_llm_answers(conn) -> dict[tuple[int, str], dict]:
     return out
 
 
-def build_districts(conn, unit_map_csv: Path = resolver.CSV_PATH) -> pd.DataFrame:
+def read_before_review(path: Path = BEFORE_REVIEW_PATH) -> dict[tuple[str, str, str], dict]:
+    """(era, state, unit) -> the automatic proposal as the reviewer saw it; empty when there is no such record."""
+    if not Path(path).exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as fh:
+        return {(r["era"], r["state"], r["unit"]): r for r in csv.DictReader(fh)}
+
+
+def build_districts(conn, unit_map_csv: Path = resolver.CSV_PATH, before_review: Path = BEFORE_REVIEW_PATH) -> pd.DataFrame:
     rows = resolver.read_rows(unit_map_csv)
+    seen = read_before_review(before_review)
     registry = resolver.load_registry()
     names = {d["district_code"]: d["name"] for d in registry["districts"]}
     for code, name in conn.execute("SELECT district_code, name FROM districts"):     # map-only codes such as 526
@@ -72,8 +88,8 @@ def build_districts(conn, unit_map_csv: Path = resolver.CSV_PATH) -> pd.DataFram
     cache = cached_llm_answers(conn)
     out = []
     for (era, state, unit), r in rows.items():
-        if (r["verified"] != "1" or r["stage"] in AUTO_VERIFIED_STAGES or r["proposed_by"].startswith("carried")
-                or resolver.accepted_without_review(r)):            # the answer key holds human decisions only
+        if (r["verified"] != "1" or r["stage"] in AUTO_VERIFIED_STAGES or r["proposed_by"].startswith(("carried", "audit"))
+                or resolver.accepted_without_review(r)):            # the answer key holds the review's human decisions only
             continue
         stage = _stage_of(r["proposed_by"])
         gold = int(r["district_code"]) if r["district_code"].strip() else None
@@ -87,12 +103,18 @@ def build_districts(conn, unit_map_csv: Path = resolver.CSV_PATH) -> pd.DataFram
             p_code = by_name.get(norm(m.group(2))) if m else None
         elif stage == "human":
             p_code, p_kind, p_conf = None, "", ""                            # nothing automatic was proposed
-        if r["stage"] == "unresolved":
+        flagged = r["stage"] == "unresolved"
+        b = seen.get((era, state, unit))
+        if b is not None:                                                  # what the review saw wins over any recovery
+            flagged = b["stage"] == "unresolved"
+            p_code = int(b["district_code"]) if b["district_code"].strip() else None
+            p_kind, p_conf = b["kind"], b["confidence"]
+        if flagged:
             p_code, p_kind = None, "unknown"
-        corrected = int(stage != "human" and r["stage"] != "unresolved" and p_code != gold)
+        corrected = int(stage != "human" and not flagged and p_code != gold)
         out.append({"era": era, "state": state, "state_code": int(r["state_code"]), "unit": unit, "gold_code": gold,
                     "gold_name": names.get(gold, "") if gold is not None else "", "gold_kind": r["kind"],
-                    "proposed_stage": stage if r["stage"] != "unresolved" else "unresolved", "proposed_code": p_code,
+                    "proposed_stage": "unresolved" if flagged else stage, "proposed_code": p_code,
                     "proposed_kind": p_kind, "proposed_confidence": p_conf, "corrected": corrected,
                     "reviewer_note": r["reviewer_note"]})
     df = pd.DataFrame(out, columns=DISTRICT_COLUMNS)

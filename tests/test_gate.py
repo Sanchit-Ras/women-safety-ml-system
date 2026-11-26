@@ -10,7 +10,8 @@ from evals import gate
 def metrics(**over):
     m = {"coverage": {"all": {"share": 0.9956}}, "extraction": {"all": {"field_exact_match": 1.0}},
          "hallucination": {"records_without_source_row": 0}, "resolution": {"all_automatic": {"precision": 0.927}},
-         "acceptance": {"llm": {"same_calls": True, "pick": 0.9, "in_code": 0.9}, "geometry": {"same_calls": True, "pick": None, "in_code": None}}}
+         "acceptance": {"llm": {"same_calls": False, "not_looser": True, "pick": 0.3, "in_code": 0.9},
+                        "geometry": {"same_calls": True, "not_looser": True, "pick": None, "in_code": None}}}
     m.update(over)
     return m
 
@@ -36,9 +37,9 @@ def test_each_floor_fails_on_its_own():
     assert failed(gate.checks(metrics(hallucination={"records_without_source_row": 3}), VERSIONS, REPORT, PANELS)) == ["records without a source row = 0"]
     assert failed(gate.checks(metrics(resolution={"all_automatic": {"precision": 0.89}}), VERSIONS, REPORT, PANELS)) == \
         ["resolution precision, automatic stages >= 90%"]
-    low = metrics(acceptance={"llm": {"same_calls": False, "pick": 0.9, "in_code": 0.8}})
+    low = metrics(acceptance={"llm": {"same_calls": False, "not_looser": False, "pick": 0.9, "in_code": 0.8}})
     r = [x for x in gate.checks(low, VERSIONS, REPORT, PANELS) if not x["ok"]]
-    assert [x["check"] for x in r] == ["cut rule agrees with the cut in code: llm"] and r[0]["detail"] == "rule 0.90, code 0.80"
+    assert [x["check"] for x in r] == ["the cut in code is not looser than the rule's: llm"] and r[0]["detail"] == "rule 0.90, code 0.80"
 
 
 def test_a_prompt_version_must_have_been_measured_by_the_latest_report():

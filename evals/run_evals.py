@@ -72,12 +72,14 @@ def _acceptance_lines(acc) -> list[str]:
     L = ["", "## Accepting answers without review: the cut", "",
          f"Rule (`evals.metrics.pick_cut`): the lowest score with at least {metrics.ACCEPT_MIN_ANSWERS} reviewed answers at or "
          f"above it, at least {_pct(metrics.ACCEPT_MIN_PRECISION)} of them right. An answer at or above its stage's cut in "
-         "`resolver.ACCEPT_WITHOUT_REVIEW` is accepted without a human; below it, it waits for review.", "",
-         "| stage | reviewed answers | right | rule's cut | cut in code | same calls | accepted by the cut in code | wrong among them |",
-         "|---|---|---|---|---|---|---|---|"]
+         "`resolver.ACCEPT_WITHOUT_REVIEW` is accepted without a human; below it, it waits for review. The cut in code may "
+         "be stricter than the rule's, never looser (the gate checks it).", "",
+         "| stage | reviewed answers | right | rule's cut | cut in code | same calls | not looser than the rule | accepted by the cut in code | wrong among them |",
+         "|---|---|---|---|---|---|---|---|---|"]
     for stage, a in acc.items():
         L.append(f"| {stage} | {a['answers']} | {a['right']} | {_cut(a['pick'])} | {_cut(a['in_code'])} | "
-                 f"{'yes' if a['same_calls'] else '**no**'} | {a['accepted']} | {len(a['wrong_accepted'])} |")
+                 f"{'yes' if a['same_calls'] else 'no'} | {'yes' if a.get('not_looser', a['same_calls']) else '**no**'} | "
+                 f"{a['accepted']} | {len(a['wrong_accepted'])} |")
     llm = acc.get("llm")
     if llm and llm["points"]:
         L += ["", "Model answers, cut by cut:", "",

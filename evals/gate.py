@@ -6,8 +6,10 @@ that holds the model cache.
 The checks, and what each one stops:
   coverage, extraction, records without a source row, resolution precision   a change that quietly worsens the
                                                                               pipeline's answers
-  the cut rule agrees with the cut in code                                    lowering ACCEPT_WITHOUT_REVIEW without
-                                                                              the evidence (evals.metrics.pick_cut)
+  the cut in code is not looser than the rule's                               lowering ACCEPT_WITHOUT_REVIEW below
+                                                                              what the evidence supports
+                                                                              (evals.metrics.pick_cut); a stricter cut
+                                                                              passes (decision of 2026-11-26)
   the latest report measured the prompt versions in code                      a new prompt version pushed before a
                                                                               report has measured it
   the committed panels equal the ones rebuilt from the committed inputs       data/panel_*.parquet and the flags file
@@ -91,7 +93,8 @@ def checks(m: dict, versions: dict, report: tuple[str, dict] | None, panels: dic
           p >= FLOORS["resolution_precision_automatic"], f"{p:.1%}")
     for stage, a in m.get("acceptance", {}).items():
         fmt = lambda c: "none" if c is None else f"{c:.2f}"   # noqa: E731
-        check(f"cut rule agrees with the cut in code: {stage}", a["same_calls"], f"rule {fmt(a['pick'])}, code {fmt(a['in_code'])}")
+        check(f"the cut in code is not looser than the rule's: {stage}", a.get("not_looser", a["same_calls"]),
+              f"rule {fmt(a['pick'])}, code {fmt(a['in_code'])}")
     if report is None:
         check("the latest report measured the prompt versions in code", False, "no report in evals/reports")
     else:
