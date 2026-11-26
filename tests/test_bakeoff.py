@@ -128,3 +128,32 @@ def test_scores_and_the_paired_bootstrap():
     assert bakeoff.bootstrap_mae_diff(df, zero, zero, n_boot=50) == [0.0, 0.0]
     lo, hi = bakeoff.bootstrap_mae_diff(df, y, zero, n_boot=200)
     assert hi < 0 and lo <= hi                                              # a perfect forecast beats 'no change' in every resample
+
+
+def test_the_ranking_contest_picks_by_the_lead_over_size_on_validation_and_ties_go_to_the_simpler_method():
+    """A tiny world where last year's fall predicts next year's rise: the one-line rule must win, and the classifier,
+    which can learn the same thing, may tie it but not beat it."""
+    rng = np.random.default_rng(3)
+    rows = []
+    for u in range(40):
+        level = 200.0 * (1 + u % 4)
+        totals, prev = [], level
+        for t in range(22):
+            shock = rng.normal(0, 0.25)
+            prev = level * np.exp(shock - 0.8 * (np.log(prev / level)))                # falls revert next year
+            totals.append(prev)
+        rows += unit_rows(f"u{u:02d}", 9, totals)
+    win = bakeoff.usable(bakeoff.windows(pd.DataFrame(rows), {}))
+    R = bakeoff.rounds(win)
+    settings = {"credibility": 100.0, "ridge": 10.0, "xgb": {"max_depth": 2, "n_estimators": 20},
+                "poisson": {"max_depth": 2, "n_estimators": 20}, "hotspot": {"max_depth": 2, "n_estimators": 20}}
+    out = bakeoff.ranking_contest(R, settings, grid=(1, 2), rankers=("fell_most", "ridge"))
+    v = out["validation"]
+    best = max(v[k][n] - v[k]["size_only"] for k in (1, 2) for n in ("fell_most", "ridge"))
+    assert round(v[out["chosen"]][out["ranker"]] - v[out["chosen"]]["size_only"], 3) == round(best, 3)
+    assert set(out["rankers"]) == {"fell_most", "ridge"} and out["test"]["simple_rule"] == out["rankers"]["fell_most"]["precision"]
+    assert 0 <= out["test"]["flagged_fell_last_year"] <= 1 and len(out["by_group"]) == out["chosen"]
+    tie = {k: {"fell_most": 0.5, "ridge": 0.5, "size_only": 0.1} for k in (1, 2)}
+    pick = max(((n, k) for k in (1, 2) for n in ("fell_most", "ridge")),
+               key=lambda nk: (round(tie[nk[1]][nk[0]] - tie[nk[1]]["size_only"], 3), -nk[1], -("fell_most", "ridge").index(nk[0])))
+    assert pick == ("fell_most", 1)                                                    # the rule's tie-break, as written in the contest

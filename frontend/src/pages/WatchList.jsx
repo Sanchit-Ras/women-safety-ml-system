@@ -54,8 +54,11 @@ export default function WatchList() {
             An experiment: which districts are likely to be among the fastest-growing tenth of districts their size next year.
             {meta && (
               <> In tests on {meta.evidence.test_years[0]}–{meta.evidence.test_years.at(-1)}, {pct(meta.evidence.precision_at_10)} of its
-              flags were right, against {pct(meta.evidence.chance)} by guessing and {pct(meta.evidence.size_only)} by size alone. It
-              ranks growth, not how unsafe a place is.</>
+              flags were right, against {pct(meta.evidence.chance)} by guessing, {pct(meta.evidence.size_only)} by size alone
+              {meta.evidence.simple_rule != null && <> and {pct(meta.evidence.simple_rule)} for the one-line rule "the districts whose
+              cases fell the most last year"</>}. {meta.evidence.fell_last_year != null && <>{pct(meta.evidence.fell_last_year)} of the
+              districts it flagged had fallen the year before: it mostly finds districts whose reported cases dropped and may come
+              back. </>}It ranks growth, not how unsafe a place is.</>
             )}
           </p>
         </header>
@@ -124,7 +127,8 @@ export default function WatchList() {
             </div>
 
             <p className="text-center text-xs text-slate-500">
-              Model: {meta.model.name}, batch-scored once a year.{" "}
+              Method: {meta.model.name}, chosen on {meta.evidence.test_years[0] - 3}–{meta.evidence.test_years[0] - 1} among every model
+              and the one-line rule; batch-scored once a year.{" "}
               <a className="text-blue-700 hover:underline" href={`${REPO}/blob/main/${meta.evidence.report}`} target="_blank" rel="noopener noreferrer">
                 The evidence report
               </a>

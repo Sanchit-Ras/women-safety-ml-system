@@ -28,22 +28,30 @@ def test_score_next_watches_the_top_tenth_of_scored_units():
     for k in range(25):
         totals = 100 * np.exp(np.cumsum(rng.normal(0.05, 0.2, 14)))
         rows += unit_rows(f"u{k:02d}", 9 if k % 2 else 10, totals.tolist())
-    scored, facts = export_app.score_next(pd.DataFrame(rows), {}, {"max_depth": 2, "n_estimators": 20})
+    rows += unit_rows("tiny", 9, [5.0 + (i % 3) for i in range(14)])                   # never 30 cases: not ranked
+    hot = {"hotspot": {"max_depth": 2, "n_estimators": 20}}
+    scored, facts, small = export_app.score_next(pd.DataFrame(rows), {}, "hotspot", hot)
+    assert small == ["tiny"] and facts["units_too_few_cases"] == 1 and facts["min_cases"] == 30
     assert facts["units_scored"] == len(scored) == 25 and facts["units_watched"] == math.ceil(0.1 * 25) == 3
     assert scored["rank"].tolist() == list(range(1, 26)) and scored["watch"].sum() == 3 and scored["watch"].iloc[:3].all()
     assert scored["score"].is_monotonic_decreasing and (scored["label_year"] == 2015).all()
-    two, facts2 = export_app.score_next(pd.DataFrame(rows), {}, {"max_depth": 2, "n_estimators": 20}, groups=2)
+    two, facts2, _ = export_app.score_next(pd.DataFrame(rows), {}, "hotspot", hot, groups=2)
     assert sorted(two["group"].unique()) == [1, 2] and facts2["size_groups"] == 2
     for _g, part in two.groupby("group"):                                     # each size group: its own ranks and its own top tenth
         assert sorted(part["rank"]) == list(range(1, len(part) + 1)) and part["watch"].sum() == math.ceil(0.1 * len(part))
-    small, large = two[two["group"] == 1], two[two["group"] == 2]
-    assert small["count_prev"].max() <= large["count_prev"].min() and (small["group_max"] == small["count_prev"].max()).all()
+    small_group, large = two[two["group"] == 1], two[two["group"] == 2]
+    assert small_group["count_prev"].max() <= large["count_prev"].min() and (small_group["group_max"] == small_group["count_prev"].max()).all()
+    rule, _f, _s = export_app.score_next(pd.DataFrame(rows), {}, "fell_most", {})       # the one-line rule: needs no model
+    assert rule["score"].tolist() == sorted((-rule["lag_1"]).tolist(), reverse=True) and rule.iloc[0]["lag_1"] == rule["lag_1"].min()
 
 
-def test_params_of_reads_the_grid_entry_a_report_names():
-    assert export_app.params_of("hotspot depth 3, 600 trees") == {"max_depth": 3, "n_estimators": 600}
+def test_each_rankers_setting_is_read_from_the_names_the_report_chose():
+    chosen = {"credibility": "credibility K=100", "ridge": "ridge alpha=10", "xgb": "xgb depth 3, 600 trees",
+              "poisson": "poisson depth 4, 300 trees", "hotspot": "hotspot depth 3, 300 trees"}
+    assert bakeoff.settings_of(chosen) == {"credibility": 100.0, "ridge": 10.0, "xgb": {"max_depth": 3, "n_estimators": 600},
+                                           "poisson": {"max_depth": 4, "n_estimators": 300}, "hotspot": {"max_depth": 3, "n_estimators": 300}}
     with pytest.raises(ValueError):
-        export_app.params_of("hotspot depth 9, 1 trees")
+        bakeoff.rank_scores("crystal ball", pd.DataFrame(), pd.DataFrame(), {})
 
 
 def test_kind_of_tells_filed_adjusted_and_estimated_apart():
@@ -384,7 +392,9 @@ def test_the_site_quotes_the_numbers_of_the_reports(app_data):
     assert f"{esc['wrong_accepted']} errors" in story and f"from {esc['needed_review']} to {esc['with_cut']}" in story
     assert f"{cov['share']:.1%}" in story and f"{cov['records']:,} records" in story
     e = app_data["meta"]["evidence"]
-    assert f"{round(e['precision_at_10'] * 100)}%" in story and f"{round(e['size_only'] * 100)}% by size alone" in story
+    up = lambda x: int(x * 100 + 0.5)                                       # noqa: E731 - half up, as the site's pct() rounds
+    assert f"{up(e['precision_at_10'])}%" in story and f"{up(e['size_only'])}% by size alone" in story
+    assert f"{up(e['simple_rule'])}% for the one-line rule" in story and f"{up(e['simple_rule'])}% against {up(e['precision_at_10'])}% right" in story
     assert f"tests on {e['test_years'][0]}–{e['test_years'][-1]}" in story and f"{round(e['chance'] * 100)}% by guessing" in story
     f = json.loads((root / "evals" / "reports" / "2026-11-01_frameworks.json").read_text(encoding="utf-8"))
     lines, pooled = f["static"]["control_code_lines"], f["pooled"]

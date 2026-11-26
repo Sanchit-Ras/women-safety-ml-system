@@ -7,7 +7,7 @@ export const RESULTS = [
   { value: "0 of 76", what: "model answers named a district outside the allowed list", vs: "a guard rejects any that would", report: EVAL },
   { value: "124 → 41", what: "names a person would check with a measured confidence threshold, replayed on names already checked", vs: "−67%, at a measured cost of 2 errors", report: EVAL },
   { value: "99.5%", what: "of 17,140 records from 4 file formats placed on a district", vs: "the whole dataset is rebuilt and checked on every push", report: EVAL },
-  { value: "25%", what: "of next-year watch-list flags were right in tests on 2019–2022", vs: "10% by guessing, 14% by size alone", report: "ml/reports/2026-10-31_bakeoff.md" },
+  { value: "23%", what: "of next-year watch-list flags were right in tests on 2019–2022", vs: "10% by guessing, 13% by size alone, 22% for the one-line rule 'fell the most last year'", report: "ml/reports/2026-11-26_bakeoff.md" },
   { value: "Same 92%", what: "accuracy from LangGraph as from the hand-built loop, with identical answers on the same 66 names", vs: "but 35 lines of control code instead of 14", report: "evals/reports/2026-11-01_frameworks.md" },
 ];
 
@@ -26,12 +26,12 @@ export const STORIES = [
   },
   {
     title: "A great score that was wrong",
-    text: "The original model reported R² 0.88, because each district was scaled with its own future years and the test split by district. Trained only on the past and tested on the next year, it scored 0.06. Every later result uses that honest set-up.",
+    text: "The original model reported R² 0.88. Its column filter also picked the year-on-year difference columns, so in 52.6% of its training windows the answer was simply the difference of two of its inputs: rebuilt exactly, those windows score 0.85 and the clean ones below zero. Trained only on the past and tested on the next year, it scored 0.06. Every later result uses that honest set-up.",
     link: "ml/reports/2026-09-13_era_a_baseline.md",
   },
   {
     title: "A hidden bias in the watch list",
-    text: "Ranking districts by growth mostly picked tiny ones (1 case to 3 is +200%). Now each district is compared only with districts of similar size, in size groups chosen on earlier years, and the list's accuracy is reported per group.",
+    text: "Ranking districts by growth mostly picked tiny ones (1 case to 3 is +200%). Now districts with fewer than 30 cases are not ranked, each is compared only with districts of similar size, and the method is chosen on earlier years in a contest that includes a one-line rule: rank districts by how much their cases fell last year. In tests that rule came close to the chosen model (22% against 23% right), and two thirds of the districts the model flags had just fallen, so the list is described for what it is.",
     link: "ml/reports/2026-10-31_bakeoff.md",
   },
   {
@@ -47,5 +47,5 @@ export const LIMITS = [
   "A district created after 2001 has estimated numbers for the years before it existed; every chart marks them.",
   "In 2013 the law widened what counts as rape and sexual harassment, so part of the rise after it is a change in what is counted.",
   "The district files list cases registered under the child-protection law (POCSO) only from 2017, so 2013 to 2016 leave some of them out and the count steps up in 2017.",
-  "The watch list is experimental: in tests, about one flag in four was right.",
+  "The watch list is experimental: in tests, about one flag in four or five was right, little more than a one-line rule.",
 ];

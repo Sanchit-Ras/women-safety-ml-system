@@ -10,6 +10,12 @@ average of the three, a stacked blend (reported only when it beats the average o
 classifier scored on precision at 10%. A win over the best baseline counts only when a paired bootstrap over
 units puts the whole 95% interval of the MAE difference below zero.
 
+The watch list's ranking is chosen in one contest (``ranking_contest``): every single model and the one-line rule
+"fell the most last year" rank units with at least RANK_MIN_CASES cases, within k size groups for every k in
+GROUP_GRID, on the validation years; the rule stated before any test year is read takes the pair with the largest lead
+over ranking by size alone (a tie goes to fewer groups, then to the simpler method), and the test years are scored
+once, for that pair, beside every other contender.
+
     python -m ml.bakeoff [--out ml/reports]      # writes <date>_bakeoff.md and .json, saves the recommended model
 """
 from __future__ import annotations
@@ -55,6 +61,12 @@ RIDGE_GRID = (1.0, 10.0, 100.0)
 BASELINES = ("zero", "persistence", "window_mean", "state_trend")
 MAX_OUTSIDE = 0.5     # a window is used only if no year it touches had more than half its total estimated across the unit's boundary
 GROUP_GRID = (1, 2, 3, 4, 5, 6, 8, 10, 15, 20)   # size groups tried for "fastest-growing among districts of similar size"; 1 = no groups
+RANK_MIN_CASES = 30       # a unit with fewer cases last year is not ranked: as on the site, a percentage would turn on a handful of cases
+RANKERS = ("fell_most", "credibility", "ridge", "hotspot", "xgb", "poisson")   # simplest first: a tie goes to the simpler
+RANKER_NAMES = {"fell_most": "the simple rule: fell the most last year (no model)",
+                "credibility": "credibility forecast (the unit's own trend shrunk towards its state's)",
+                "ridge": "ridge regression on next year's change", "hotspot": "XGBoost classifier for the top tenth of growth",
+                "xgb": "XGBoost regression on next year's change", "poisson": "XGBoost Poisson regression on next year's count"}
 
 
 # ---- windows ---------------------------------------------------------------------------------------------------
@@ -294,6 +306,89 @@ def size_group_search(R: dict, params: dict, grid: tuple[int, ...] = None) -> di
             "rule": "the k with the largest validation margin of the model over the better size-only ranking; ties to fewer groups"}
 
 
+def settings_of(chosen: dict) -> dict:
+    """Each ranker's setting as chosen on the validation years (the names in ``chosen``)."""
+    def grid(tag: str) -> dict:
+        return next(dict(g) for g in XGB_GRID if tag.endswith(f"depth {g['max_depth']}, {g['n_estimators']} trees"))
+    return {"credibility": float(chosen["credibility"].split("=")[1]), "ridge": float(chosen["ridge"].split("=")[1]),
+            "xgb": grid(chosen["xgb"]), "poisson": grid(chosen["poisson"]), "hotspot": grid(chosen["hotspot"])}
+
+
+def rank_scores(name: str, train: pd.DataFrame, test: pd.DataFrame, settings: dict, k: int = 1) -> np.ndarray:
+    """A ranker's score for each test row, higher = more likely to be among the fastest-growing next year. The simple
+    rule needs no training: the unit whose cases fell the most last year comes first (growth reverts)."""
+    if name == "fell_most":
+        return -test["lag_1"].to_numpy(dtype=float)
+    if name == "credibility":
+        return credibility(test, settings["credibility"])
+    if name == "ridge":
+        return ridge(train, test, settings["ridge"])[1]
+    if name == "xgb":
+        return xgb(train, test, settings["xgb"])[1]
+    if name == "poisson":
+        return poisson(train, test, settings["poisson"])[1]
+    if name == "hotspot":
+        return hotspot(train, test, settings["hotspot"], k)
+    raise ValueError(f"unknown ranker {name!r}")
+
+
+def ranking_contest(R: dict, settings: dict, grid: tuple[int, ...] | None = None, min_cases: int = RANK_MIN_CASES,
+                    rankers: tuple[str, ...] = RANKERS) -> dict:
+    """The watch list's method and number of size groups, chosen on the validation years alone, then scored once on the
+    test years beside every other contender. Units with fewer than ``min_cases`` cases last year are left out of
+    training and scoring. For each k, every ranker's precision at 10% within k size groups and the better of the two
+    size-only rankings (smallest first, largest first); the rule takes the (ranker, k) with the largest lead over size
+    alone, a tie (to 3 decimals) going to fewer groups, then to the simpler ranker (the order of ``rankers``)."""
+    grid = grid or GROUP_GRID
+    F = {L: (tr[tr["count_prev"] >= min_cases].reset_index(drop=True), te[te["count_prev"] >= min_cases].reset_index(drop=True))
+         for L, (tr, te) in R.items()}
+    years = VALIDATION_YEARS + TEST_YEARS
+    fixed = {n: {L: rank_scores(n, *F[L], settings) for L in years} for n in rankers if n != "hotspot"}
+
+    def scores_for(n: str, k: int, yrs) -> np.ndarray:
+        return np.concatenate([rank_scores("hotspot", *F[L], settings, k) if n == "hotspot" else fixed[n][L] for L in yrs])
+
+    vdf = pd.concat([F[L][1] for L in VALIDATION_YEARS], ignore_index=True)
+    validation = {}
+    for k in grid:
+        g = size_groups(vdf, k)
+        row = {n: precision_at_10(vdf, scores_for(n, k, VALIDATION_YEARS), g) for n in rankers}
+        row["size_only"] = max(precision_at_10(vdf, -vdf["count_prev"].to_numpy(dtype=float), g),
+                               precision_at_10(vdf, vdf["count_prev"].to_numpy(dtype=float), g))
+        validation[k] = row
+    ranker, k = max(((n, kk) for kk in grid for n in rankers),
+                    key=lambda nk: (round(validation[nk[1]][nk[0]] - validation[nk[1]]["size_only"], 3), -nk[1], -rankers.index(nk[0])))
+    tdf = pd.concat([F[L][1] for L in TEST_YEARS], ignore_index=True)
+    gt = size_groups(tdf, k)
+    scores = {n: scores_for(n, k, TEST_YEARS) for n in rankers}
+    table = {n: {"precision": precision_at_10(tdf, sc, gt), "ci95": bootstrap_precision(tdf, sc, groups=gt)} for n, sc in scores.items()}
+    sc = scores[ranker]
+    flagged, actual = top_decile(tdf, sc, gt), top_decile(tdf, tdf["y"].to_numpy(), gt)
+    by_group = []
+    for j in range(k):
+        m = gt == j
+        sub = tdf[m].reset_index(drop=True)
+        by_group.append({"group": j + 1, "min_cases": float(sub["count_prev"].min()), "max_cases": float(sub["count_prev"].max()),
+                         "median_cases": float(sub["count_prev"].median()), "n": int(m.sum()),
+                         "precision": float((flagged[m] & actual[m]).sum() / flagged[m].sum()) if flagged[m].sum() else None,
+                         "ci95": bootstrap_precision(sub, sc[m]) if flagged[m].sum() else None,
+                         "size_only": max(precision_at_10(sub, -sub["count_prev"].to_numpy(dtype=float)),
+                                          precision_at_10(sub, sub["count_prev"].to_numpy(dtype=float)))})
+    last = tdf["lag_1"].to_numpy(dtype=float)
+    test = {"model": table[ranker]["precision"], "ci95": table[ranker]["ci95"],
+            "smallest_first": precision_at_10(tdf, -tdf["count_prev"].to_numpy(dtype=float), gt),
+            "largest_first": precision_at_10(tdf, tdf["count_prev"].to_numpy(dtype=float), gt),
+            "simple_rule": table["fell_most"]["precision"] if "fell_most" in table else None,
+            "flagged_median_cases": float(tdf["count_prev"][flagged].median()), "all_median_cases": float(tdf["count_prev"].median()),
+            "flagged_under_10_cases": float((tdf["count_prev"][flagged] < 10).mean()),
+            "flagged_fell_last_year": float((last[flagged] < 0).mean()), "all_fell_last_year": float((last < 0).mean()),
+            "flagged_median_change_last_year": float(np.median(pct(last[flagged])))}
+    return {"grid": list(grid), "validation": validation, "chosen": k, "ranker": ranker, "min_cases": min_cases,
+            "forecasts": int(len(tdf)), "test": test, "rankers": table, "by_group": by_group,
+            "rule": "the ranker and number of size groups with the largest validation lead over ranking by size alone; "
+                    "ties to fewer groups, then to the simpler ranker"}
+
+
 # ---- the bake-off -------------------------------------------------------------------------------------------------
 
 def _pooled(R: dict, preds: dict[int, np.ndarray], years) -> tuple[pd.DataFrame, np.ndarray]:
@@ -409,10 +504,8 @@ def run(panel: pd.DataFrame, neighbours: dict[str, list[str]]) -> dict:
                       "test_ci95": bootstrap_precision(tdf, _pooled(R, preds[name], TEST_YEARS)[1])} for name in rank_names}
     candidates = [n for n in ("credibility", "ridge", "xgb", "poisson", "reconciled", "ensemble")] + (["stacked"] if stacked_wins else [])
     recommended = min(candidates, key=lambda n: _mae(R, preds[n], VALIDATION_YEARS))
-    ranking_recommended = max((n for n in rank_names if n not in BASELINES + ("smallest_first", "largest_first")),
-                              key=lambda n: ranking[n]["validation"])
-    hot_params = XGB_GRID[[f"depth {x['max_depth']}, {x['n_estimators']} trees" in chosen["hotspot"] for x in XGB_GRID].index(True)]
-    groups = size_group_search(R, hot_params)
+    groups = ranking_contest(R, settings_of(chosen))
+    ranking_recommended = groups["ranker"]
     return {"date": date.today().isoformat(), "units": int(win["unit_id"].nunique()), "windows": int(len(win)),
             "windows_left_out_estimated": int(len(every) - len(win)), "max_outside": MAX_OUTSIDE,
             "label_years": [int(win["label_year"].min()), int(win["label_year"].max())],
@@ -491,12 +584,10 @@ def render(m: dict) -> str:
           f"years it scores MAE {_f(s['mae'])} against {_f(t[m['best_baseline']]['mae'])} for the best baseline ({m['best_baseline']}): "
           f"skill {_f(s['skill'], 3)}, R2 {_f(s['r2'], 3)}, MAE difference {iv[0]:+.1f} to {iv[1]:+.1f} points, "
           + ("a real win." if iv[1] < 0 else "not a win beyond the noise."),
-          f"**Which units will be in the top tenth of growth.** By the rule (highest validation precision at 10%) the ranking contender "
-          f"is **{rr}**: on the test years {_f(rk['test'], 3)} of the units it flags were in the top tenth, interval "
-          f"{_f(rk['test_ci95'][0], 3)} to {_f(rk['test_ci95'][1], 3)}, against 0.100 by chance: "
-          + ("a real signal." if rk["test_ci95"][0] > 0.1 else "not beyond chance.")
-          + f" But ranking by size alone, smallest first, scores {_f(m['ranking']['smallest_first']['test'], 3)}: percentage growth "
-          "favours tiny units (1 case to 3 is +200%), so much of that ranking is size. The next section removes size."]
+          "**Which units will be in the top tenth of growth.** The table above ranks every unit together, and ranking by "
+          f"size alone, smallest first, scores {_f(m['ranking']['smallest_first']['test'], 3)} on the test years: percentage "
+          "growth favours tiny units (1 case to 3 is +200%), so much of any ranking there is size. The watch list is chosen "
+          "in the next section, among districts of similar size."]
     L += _size_group_lines(m["size_groups"])
     L += ["", "## Fixed settings", "", "```json", json.dumps({"xgb_fixed": m["xgb_fixed"], "xgb_grid": XGB_GRID, "credibility_K_grid": list(CREDIBILITY_GRID),
                                                             "ridge_alpha_grid": list(RIDGE_GRID), "group_grid": list(GROUP_GRID),
@@ -505,22 +596,31 @@ def render(m: dict) -> str:
 
 
 def _size_group_lines(g: dict) -> list[str]:
-    t, k = g["test"], g["chosen"]
-    L = ["", "## Fastest-growing among districts of similar size", "",
-         "Units are split each year into k groups of equal count by last year's cases, and 'fast growth' is the top tenth "
-         "within each group, so a unit is compared only with units of its size. The number of groups was chosen on the "
-         f"validation years alone ({g['rule']}); the test years were scored once, for that number.", "",
-         "| groups | model | smallest first | largest first | model minus the better size-only ranking |", "|---|---|---|---|---|"]
+    t, k, rk = g["test"], g["chosen"], g["ranker"]
+    names = list(g["rankers"])
+    L = ["", "## The watch list: fastest-growing among districts of similar size", "",
+         f"Only units with at least {g['min_cases']} cases last year are ranked (fewer, and a percentage turns on a handful of "
+         "cases). Units are split each year into k groups of equal count by last year's cases, and 'fast growth' is the top "
+         "tenth within each group, so a unit is compared only with units of its size. Every single model and the one-line "
+         "rule 'fell the most last year' enter, for every k; the rule, stated before the test years were read, takes "
+         f"{g['rule']}. Validation years:", "",
+         "| groups | " + " | ".join(names) + " | size alone (better of the two) |", "|---|" + "---|" * (len(names) + 1)]
     for kk, v in g["validation"].items():
-        L.append(f"| {kk}{' (chosen)' if int(kk) == k else ''} | {_f(v['model'], 3)} | {_f(v['smallest_first'], 3)} | "
-                 f"{_f(v['largest_first'], 3)} | {v['beyond_size']:+.3f} |")
-    L += ["", f"Validation years. **Test years, {k} groups:** of the units the model flags, {_f(t['model'], 3)} were in the top tenth "
-              f"of their size group (95% interval {_f(t['ci95'][0], 3)} to {_f(t['ci95'][1], 3)}); smallest first scores "
-              f"{_f(t['smallest_first'], 3)}, largest first {_f(t['largest_first'], 3)}, chance 0.100. The flagged units' median "
-              f"size is {t['flagged_median_cases']:.0f} cases (all units: {t['all_median_cases']:.0f}); "
-              f"{t['flagged_under_10_cases']:.0%} have fewer than 10.", "",
-          "| size group | cases last year | test forecasts | model |", "|---|---|---|---|"]
-    L += [f"| {b['group']} | {b['min_cases']:.0f}-{b['max_cases']:.0f} (median {b['median_cases']:.0f}) | {b['n']} | {_f(b['precision'], 2)} |"
+        cells = " | ".join(f"{_f(v[n], 3)}{' **(chosen)**' if int(kk) == k and n == rk else ''}" for n in names)
+        L.append(f"| {kk} | {cells} | {_f(v['size_only'], 3)} |")
+    L += ["", f"**Test years ({g['forecasts']:,} forecasts), {k} groups.** Precision at 10% within the groups (chance 0.100):", "",
+          "| ranked by | test | 95% interval | beats chance? |", "|---|---|---|---|"]
+    for n, r in g["rankers"].items():
+        L.append(f"| {n}{' (chosen)' if n == rk else ''} | {_f(r['precision'], 3)} | {_f(r['ci95'][0], 3)} to {_f(r['ci95'][1], 3)} | "
+                 f"{'**yes**' if r['ci95'][0] > 0.1 else 'no'} |")
+    L += [f"| size alone, smallest first | {_f(t['smallest_first'], 3)} | | |", f"| size alone, largest first | {_f(t['largest_first'], 3)} | | |",
+          "", f"What the chosen list finds: {t['flagged_fell_last_year']:.0%} of the units it flags had fallen the year before "
+              f"(median change {t['flagged_median_change_last_year']:+.0f}%; {t['all_fell_last_year']:.0%} of all units fell), so the "
+              "list is mostly districts whose reported cases dropped and may come back. The flagged units' median size is "
+              f"{t['flagged_median_cases']:.0f} cases (all units: {t['all_median_cases']:.0f}).", "",
+          "| size group | cases last year | test forecasts | chosen ranker | 95% interval | size alone |", "|---|---|---|---|---|---|"]
+    L += [f"| {b['group']} | {b['min_cases']:.0f}-{b['max_cases']:.0f} (median {b['median_cases']:.0f}) | {b['n']} | {_f(b['precision'], 2)} | "
+          + ("-" if b["ci95"] is None else f"{_f(b['ci95'][0], 2)} to {_f(b['ci95'][1], 2)}") + f" | {_f(b['size_only'], 2)} |"
           for b in g["by_group"]]
     return L
 

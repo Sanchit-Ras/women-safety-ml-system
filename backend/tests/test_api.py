@@ -109,7 +109,8 @@ def test_model_info_states_the_evidence_and_the_limits(client):
     e = m["evidence"]
     assert e["chance"] == 0.1 and e["ci95"][0] > e["chance"] and e["ci95"][0] <= e["precision_at_10"] <= e["ci95"][1]
     assert m["model"]["units_watched"] <= m["model"]["units_scored"] and m["limitations"]
-    assert m["size_of_change"]["model_mae"] >= m["size_of_change"]["baseline_mae"]   # why no percentage is shown
+    sc = m["size_of_change"]                                                    # why no percentage is shown: the error stays large
+    assert sc["model_mae"] > 10 and "no forecast percentage" in sc["statement"]
 
 
 def test_no_response_carries_a_forecast_percentage(client):

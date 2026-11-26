@@ -16,10 +16,11 @@ once, so the API and the site only display it. No percentage rests on a year the
 (data/panel_flags.csv, written by agents.flags): a comparison starts from the next good year, or is not made, and the
 district's notes say which year and why.
 
-The watch list: the ranking method the bake-off chose (its rule: highest precision at 10% on the validation years)
-is trained on every usable window, then scores each stable unit's window for the next year. The top WATCH_SHARE of
-scored units are on the list; a district's status is its unit's, because a unit is the smallest group whose past is
-real. Why batch and not per request: the data changes once a year, and the API then needs no model at all.
+The watch list: the ranking method the bake-off's contest chose (every single model and the one-line rule "fell the
+most last year", within size groups, on the validation years) is trained on every usable window, then scores each
+stable unit's window for the next year. Units with fewer than bakeoff.RANK_MIN_CASES cases are not ranked. The top
+WATCH_SHARE of each size group are on the list; a district's status is its unit's, because a unit is the smallest group
+whose past is real. Why batch and not per request: the data changes once a year, and the API then needs no model.
 
     python -m ml.export_app
 """
@@ -71,23 +72,19 @@ def latest_bakeoff(reports_dir: Path = bakeoff.REPORTS) -> tuple[Path, dict]:
     return files[-1], json.loads(files[-1].read_text(encoding="utf-8"))
 
 
-def params_of(tag: str) -> dict:
-    """'hotspot depth 3, 600 trees' -> the grid entry it names."""
-    for g in bakeoff.XGB_GRID:
-        if tag.endswith(f"depth {g['max_depth']}, {g['n_estimators']} trees"):
-            return dict(g)
-    raise ValueError(f"no grid entry matches {tag!r}")
-
-
-def score_next(panel: pd.DataFrame, neighbours: dict[str, list[str]], params: dict, groups: int = 1,
-               share: float = WATCH_SHARE) -> tuple[pd.DataFrame, dict]:
-    """Train the hotspot classifier (top tenth within ``groups`` size groups) on every usable labelled window and score
-    each unit's window for the year after the data. Units are split into the same number of size groups by their latest
-    year's cases; the top ``share`` of each group (at least one) are watched. Returns the scored rows, each with its
-    group, its rank in the group and the group's size range, and the training facts."""
+def score_next(panel: pd.DataFrame, neighbours: dict[str, list[str]], ranker: str, settings: dict, groups: int = 1,
+               share: float = WATCH_SHARE, min_cases: int = bakeoff.RANK_MIN_CASES) -> tuple[pd.DataFrame, dict, list[str]]:
+    """Train ``ranker`` (bakeoff.rank_scores; the classifier labels the top tenth within ``groups`` size groups) on every
+    usable labelled window of a unit with at least ``min_cases`` cases, and score each such unit's window for the year
+    after the data. Units are split into the same number of size groups by their latest year's cases; the top ``share``
+    of each group (at least one) are watched. Returns the scored rows, each with its group, its rank in the group and
+    the group's size range, the training facts, and the units left out for having too few cases."""
     rows = bakeoff.usable(bakeoff.windows(panel, neighbours, include_next=True))
-    train, nxt = rows[rows["y"].notna()].reset_index(drop=True), rows[rows["y"].isna()].reset_index(drop=True)
-    nxt = nxt.assign(score=bakeoff.hotspot(train, nxt, params, groups), group=bakeoff.size_groups(nxt, groups) + 1)
+    train = rows[rows["y"].notna() & (rows["count_prev"] >= min_cases)].reset_index(drop=True)
+    every_next = rows[rows["y"].isna()].reset_index(drop=True)
+    nxt = every_next[every_next["count_prev"] >= min_cases].reset_index(drop=True)
+    small = sorted(set(every_next["unit_id"]) - set(nxt["unit_id"]))
+    nxt = nxt.assign(score=bakeoff.rank_scores(ranker, train, nxt, settings, groups), group=bakeoff.size_groups(nxt, groups) + 1)
     nxt = nxt.sort_values(["score", "unit_id"], ascending=[False, True], kind="stable").reset_index(drop=True)
     nxt["rank"] = nxt.groupby("group").cumcount() + 1
     size = nxt.groupby("group")["unit_id"].transform("size")
@@ -96,8 +93,10 @@ def score_next(panel: pd.DataFrame, neighbours: dict[str, list[str]], params: di
     nxt["group_min"] = nxt.groupby("group")["count_prev"].transform("min")
     nxt["group_max"] = nxt.groupby("group")["count_prev"].transform("max")
     facts = {"trained_windows": int(len(train)), "trained_label_years": [int(train["label_year"].min()), int(train["label_year"].max())],
-             "units_scored": int(len(nxt)), "units_watched": int(nxt["watch"].sum()), "size_groups": int(groups)}
-    return nxt[["unit_id", "label_year", "score", "group", "rank", "group_size", "group_min", "group_max", "watch", "count_prev"]], facts
+             "units_scored": int(len(nxt)), "units_watched": int(nxt["watch"].sum()), "size_groups": int(groups),
+             "units_too_few_cases": len(small), "min_cases": int(min_cases)}
+    cols = ["unit_id", "label_year", "score", "group", "rank", "group_size", "group_min", "group_max", "watch", "count_prev", "lag_1"]
+    return nxt[cols], facts, small
 
 
 def names() -> tuple[dict[int, dict], dict[int, str]]:
@@ -401,7 +400,7 @@ def shared_notes(code: int, parts: list[dict], first_year: int, nm) -> list[str]
 
 def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_names: dict[int, dict], state_names: dict[int, str],
           map_codes: set[int], pieces: pd.DataFrame | None = None, facts: dict[int, dict] | None = None,
-          flags: pd.DataFrame | None = None, plain: dict[int, dict] | None = None) -> dict[str, dict]:
+          flags: pd.DataFrame | None = None, plain: dict[int, dict] | None = None, small: list[str] | None = None) -> dict[str, dict]:
     """One entry per district on today's map that the data or the lineage knows: measured numbers, summary, status
     and notes. A series point is [year, total, kind]: kind 0 = as filed, 1 = adjusted (the filed row minus the parts
     that are today's districts carved out of it), 2 = estimated (a share of the row of the district it was part of).
@@ -474,7 +473,10 @@ def build(rebased: pd.DataFrame, units_data: dict, scored: pd.DataFrame, dist_na
                     "min_cases": round(float(s.group_min)), "max_cases": round(float(s.group_max)), "cases": round(float(s.count_prev))}
         else:
             status, score, peer = "not_scored", None, None
-            if code not in map_only:
+            if unit in set(small or ()):
+                notes.append(f"Not ranked for the watch list: {'its area' if others else 'it'} had fewer than "
+                             f"{bakeoff.RANK_MIN_CASES} cases last year, too few for a fair comparison of growth.")
+            elif code not in map_only:
                 notes.append("Not scored: its unit lacks six recent years of comparable, mostly filed numbers.")
         latest = rows.iloc[-1] if len(rows) else None
         out[str(code)] = {
@@ -522,6 +524,21 @@ def doubt_meta(flags: pd.DataFrame, plain: dict[int, dict], facts: dict[int, dic
             "changed": changed}
 
 
+def change_statement(point: str, mae: float, best: str, base_mae: float, ci: list[float] | None) -> str:
+    """What the bake-off says about forecasting the size of next year's change, in words that follow its numbers."""
+    names = {"zero": "assuming no change", "persistence": "repeating last year's change", "window_mean": "the recent average change",
+             "state_trend": "the state's last change"}
+    base = names.get(best, best)
+    if ci and ci[1] < 0:
+        return (f"The size of next year's change can be forecast only a little better than by {base}: the best method by the rule "
+                f"({point}) was off by {mae:.1f} percentage points on average, against {base_mae:.1f}, a real but small gain "
+                f"(95% interval {ci[0]:+.1f} to {ci[1]:+.1f} points). An error of {mae:.0f} points is too large for one district, "
+                "so the app shows no forecast percentage.")
+    return (f"No method forecast the size of next year's change clearly better than {base}: the rule's choice ({point}) was off "
+            f"by {mae:.1f} percentage points on average, against {base_mae:.1f}"
+            + (f", a difference within the noise ({ci[0]:+.1f} to {ci[1]:+.1f})" if ci else "") + ". So the app shows no forecast percentage.")
+
+
 def model_card(report_path: Path, report: dict, facts: dict, watch_year: int, data_years: list[int]) -> dict:
     rec = report["ranking_recommended"]
     g = report["size_groups"]
@@ -529,18 +546,23 @@ def model_card(report_path: Path, report: dict, facts: dict, watch_year: int, da
     t = report["scores"]["test"]
     best = report["best_baseline"]
     point = report["recommended"]
+    ci = report["mae_diff_vs_best_baseline_ci95"].get(point)
     return {
         "generated": date.today().isoformat(), "data_years": data_years, "watch_year": watch_year, "watch_share": WATCH_SHARE,
-        "model": {"name": f"{rec} classifier (XGBoost)", "setting": report["chosen"][rec], "features": len(report["features"]), **facts},
+        "model": {"name": bakeoff.RANKER_NAMES.get(rec, rec), "ranker": rec, "setting": report["chosen"].get(rec, "no settings"),
+                  "features": 1 if rec == "fell_most" else len(report["features"]), **facts},
         "evidence": {"report": f"ml/reports/{report_path.stem}.md", "test_years": report["test_years"], "size_groups": g["chosen"],
                      "precision_at_10": round(gt["model"], 3), "ci95": [round(x, 3) for x in gt["ci95"]], "chance": 0.1,
                      "size_only": round(max(gt["smallest_first"], gt["largest_first"]), 3),
+                     "simple_rule": None if gt.get("simple_rule") is None else round(gt["simple_rule"], 3),
+                     "contenders": {n: round(r["precision"], 3) for n, r in g.get("rankers", {}).items()},
+                     "fell_last_year": round(gt["flagged_fell_last_year"], 3), "min_cases": g.get("min_cases"),
                      "by_group": [{"group": b["group"], "min_cases": round(b["min_cases"]), "max_cases": round(b["max_cases"]),
-                                   "precision": None if b["precision"] is None else round(b["precision"], 3)} for b in g["by_group"]]},
+                                   "precision": None if b["precision"] is None else round(b["precision"], 3),
+                                   "size_only": None if b.get("size_only") is None else round(b["size_only"], 3)} for b in g["by_group"]]},
         "size_of_change": {"best_baseline": best, "baseline_mae": round(t[best]["mae"], 1), "model": point,
                            "model_mae": round(t[point]["mae"], 1),
-                           "statement": "No method forecast the size of next year's change better than assuming no change, so the app "
-                                        "shows no forecast percentage."},
+                           "statement": change_statement(point, t[point]["mae"], best, t[best]["mae"], ci)},
         "limitations": ["The watch list measures growth compared with districts of similar size, not how unsafe a place is: a "
                         "district with few cases can be on it while a district with thousands of cases is not.",
                         "A nationwide shock such as the 2020 lockdown cannot be foreseen from any district's history.",
@@ -582,9 +604,9 @@ def simplify_map(src: Path = unit_panel.MAP_PATH, tolerance: float = MAP_TOLERAN
 
 def main() -> None:
     report_path, report = latest_bakeoff()
-    params = params_of(report["chosen"][report["ranking_recommended"]])
     panel, neighbours = unit_panel.build()
-    scored, facts = score_next(panel, neighbours, params, groups=report["size_groups"]["chosen"])
+    scored, facts, small = score_next(panel, neighbours, report["ranking_recommended"], bakeoff.settings_of(report["chosen"]),
+                                      groups=report["size_groups"]["chosen"])
     rebased = pd.read_parquet(unit_panel.REBASED_PATH)
     units_data = json.loads(unit_panel.UNITS_PATH.read_text(encoding="utf-8"))
     dist_names, state_names = names()
@@ -599,7 +621,7 @@ def main() -> None:
     district_facts, trends = summaries(rebased, units, doubt=doubt, breaks=panel_flags.breaks(flags),
                                        area_breaks=panel_flags.breaks(flags, "area_unit_change"),
                                        crossing=crossing_years(pieces, units), quiet=quiet)
-    districts = build(rebased, units_data, scored, dist_names, state_names, map_codes, pieces, district_facts, flags, plain)
+    districts = build(rebased, units_data, scored, dist_names, state_names, map_codes, pieces, district_facts, flags, plain, small)
     table = dataset(rebased, dist_names, state_names, doubt)
     years = [int(rebased["year"].min()), int(rebased["year"].max())]
     watch_year = int(scored["label_year"].iloc[0]) if len(scored) else years[1] + 1
