@@ -101,10 +101,19 @@ export default function Data() {
               and insult, so they are counted there. Without them the count would lose more of these cases every year, as the
               police moved them to the new law; with them, 2001 and 2022 measure the same thing.</li>
             <li>Old place names ("Cuddapah", "ST.RAVIDASNAGAR", "GUNTAKAL RLY.") were matched to today's districts by rules,
-              fuzzy matching and a language model with guards and human review: 98.5% of 989 old names placed, measured
-              against an answer key.</li>
+              fuzzy matching and a language model with guards and human review: 98.5% of 989 old names are placed on a
+              district (the rest are railway police and similar units that belong to no district). How often each step was
+              right is measured separately, against an answer key.</li>
             <li>When a district split, the new district's earlier years are estimated from its share of its parent's crimes, and
-              marked "estimated"; the parent's are marked "adjusted". Totals for a state never change.</li>
+              marked "estimated"; the parent's are marked "adjusted". A share resting on fewer than 30 cases, or measured on a
+              row that also holds part of another district, gives way to the share of land. Every piece is taken from the row
+              it was part of, so India's total is the same before and after in every year.</li>
+            <li>NCRB counts by police unit, and police units do not always match districts. Where NCRB files a unit under
+              the wrong district's code, the unit is moved to its district (for example Delhi's Outer North police, filed
+              under New Delhi). Where one unit covers parts of two districts, or a district's units change and its total
+              jumps with them, the years before and after are not compared for that district on its own
+              {doubt?.unit_changes != null && <> ({num(doubt.unit_changes)} such changes found in the files)</>}: it is compared
+              together with the district that shares its police, or from the year of the change.</li>
           </ul>
         </Section>
 
@@ -127,12 +136,15 @@ export default function Data() {
                 district-years); the district's page says which year and why, and the table above still carries the number as
                 filed.
                 {doubt.missing.length > 0 && <> No row at all: {doubt.missing.map((g) => `${g.name} ${g.year}`).join(", ")}.</>}
+                {doubt.zero?.length > 0 && <> Every count 0 where the district usually files cases: {doubt.zero.map((g) => `${g.name} ${g.year}`).join(", ")}.</>}
+                {doubt.incomplete?.length > 0 && <> A police unit missing: {doubt.incomplete.map((g) => `${g.name} ${g.year}`).join(", ")}.</>}
                 {doubt.repeated.length > 0 && <> A copy of the year before: {doubt.repeated.map((g) => `${g.state} ${g.year}`).join(", ")}.</>}
               </li>
             )}
             <li>2015 comes from NCRB's own workbook; it adds up to slightly less than NCRB's national figures, most likely
               because it has no row for Gaya (Bihar). Police units that belong to no district (railway police and crime
-              branches, before 2016) are not in this table.</li>
+              branches before 2016, and Delhi's women's police unit, SPUWAC, in every year) are counted in their state's
+              total, not in this table.</li>
           </ul>
         </Section>
 

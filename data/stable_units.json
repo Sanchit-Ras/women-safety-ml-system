@@ -2,8 +2,8 @@
  "meta": {
   "generated": "2026-11-26",
   "n_nodes": 783,
-  "n_groups": 670,
-  "n_edges_used": 113,
+  "n_groups": 663,
+  "n_edges_used": 120,
   "largest_group_size": 6,
   "n_edges_skipped": 0,
   "skipped_edges": [],
@@ -113,21 +113,34 @@
     "why": "share 0.19 < 0.2"
    },
    {
-    "parent_code": 526,
-    "child_code": 525,
+    "parent_code": 491,
+    "child_code": 497,
     "kind": "reported_together",
-    "year": 2014,
-    "share": 0.1659,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2013,
-     2012,
-     2011
-    ],
+    "year": 2001,
+    "share": 0.0,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.0,
     "weight": 1.0,
+    "grouped": false,
+    "why": "share 0.00 < 0.2"
+   },
+   {
+    "parent_code": 665,
+    "child_code": 497,
+    "kind": "reported_together",
+    "year": 2020,
+    "share": 0.222,
+    "share_basis": "crime:3y",
+    "share_years": [
+     2019,
+     2018,
+     2017
+    ],
+    "area_share": 0.5631,
+    "weight": 1.0,
     "grouped": true,
-    "why": "late pooling: the member's land sits in the holder's row from then on"
+    "why": "late pooling of a part: the member still files, part of its land sits in the holder's row"
    },
    {
     "parent_code": 571,
@@ -145,6 +158,23 @@
     "weight": 1.0,
     "grouped": true,
     "why": "share 0.56 >= 0.2"
+   },
+   {
+    "parent_code": 568,
+    "child_code": 589,
+    "kind": "reported_together",
+    "year": 2022,
+    "share": 0.8354,
+    "share_basis": "crime:3y",
+    "share_years": [
+     2021,
+     2020,
+     2019
+    ],
+    "area_share": 0.0496,
+    "weight": 1.0,
+    "grouped": true,
+    "why": "late pooling of a part: the member still files, part of its land sits in the holder's row"
    },
    {
     "parent_code": 600,
@@ -304,17 +334,13 @@
     "child_code": 615,
     "kind": "split",
     "year": 2007,
-    "share": 0.3333,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2007,
-     2008,
-     2009
-    ],
+    "share": 0.1426,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.1426,
     "weight": 1.0,
-    "grouped": true,
-    "why": "share 0.33 >= 0.2"
+    "grouped": false,
+    "why": "share 0.14 < 0.2"
    },
    {
     "parent_code": 280,
@@ -1137,7 +1163,7 @@
     "child_code": 665,
     "kind": "split",
     "year": 2014,
-    "share": 0.2252,
+    "share": 0.1709,
     "share_basis": "crime:3y",
     "share_years": [
      2014,
@@ -1146,8 +1172,8 @@
     ],
     "area_share": 0.5631,
     "weight": 1.0,
-    "grouped": true,
-    "why": "share 0.23 >= 0.2"
+    "grouped": false,
+    "why": "share 0.17 < 0.2"
    },
    {
     "parent_code": 239,
@@ -1409,17 +1435,13 @@
     "child_code": 677,
     "kind": "split",
     "year": 2019,
-    "share": 0.1939,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
+    "share": 0.2496,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.2496,
     "weight": 1.0,
-    "grouped": false,
-    "why": "share 0.19 < 0.2"
+    "grouped": true,
+    "why": "share 0.25 >= 0.2"
    },
    {
     "parent_code": 234,
@@ -1494,7 +1516,7 @@
     "child_code": 681,
     "kind": "split",
     "year": 2017,
-    "share": 0.1549,
+    "share": 0.1536,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1511,7 +1533,7 @@
     "child_code": 682,
     "kind": "split",
     "year": 2017,
-    "share": 0.3725,
+    "share": 0.3683,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1528,7 +1550,7 @@
     "child_code": 683,
     "kind": "split",
     "year": 2017,
-    "share": 0.0852,
+    "share": 0.0842,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1538,7 +1560,7 @@
     "area_share": 0.151,
     "weight": 1.0,
     "grouped": false,
-    "why": "share 0.09 < 0.2"
+    "why": "share 0.08 < 0.2"
    },
    {
     "parent_code": 516,
@@ -1562,7 +1584,7 @@
     "child_code": 687,
     "kind": "split",
     "year": 2017,
-    "share": 0.0685,
+    "share": 0.0777,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1572,14 +1594,27 @@
     "area_share": 0.1435,
     "weight": 0.6044,
     "grouped": false,
-    "why": "share 0.07 < 0.2"
+    "why": "share 0.08 < 0.2"
+   },
+   {
+    "parent_code": 509,
+    "child_code": 687,
+    "kind": "split",
+    "year": 2017,
+    "share": 0.0,
+    "share_basis": "area",
+    "share_years": [],
+    "area_share": 0.0,
+    "weight": 0.0,
+    "grouped": false,
+    "why": "the old map gives this holder no land in the member: nothing moves"
    },
    {
     "parent_code": 522,
     "child_code": 687,
     "kind": "split",
     "year": 2017,
-    "share": 0.0683,
+    "share": 0.0785,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1589,14 +1624,14 @@
     "area_share": 0.0876,
     "weight": 0.3956,
     "grouped": false,
-    "why": "share 0.07 < 0.2"
+    "why": "share 0.08 < 0.2"
    },
    {
     "parent_code": 509,
     "child_code": 688,
     "kind": "split",
     "year": 2017,
-    "share": 0.0335,
+    "share": 0.0338,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1613,7 +1648,7 @@
     "child_code": 688,
     "kind": "split",
     "year": 2017,
-    "share": 0.1959,
+    "share": 0.1973,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1630,7 +1665,7 @@
     "child_code": 690,
     "kind": "split",
     "year": 2017,
-    "share": 0.422,
+    "share": 0.4255,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1640,7 +1675,7 @@
     "area_share": 0.4252,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.42 >= 0.2"
+    "why": "share 0.43 >= 0.2"
    },
    {
     "parent_code": 513,
@@ -1664,7 +1699,7 @@
     "child_code": 692,
     "kind": "split",
     "year": 2017,
-    "share": 0.0472,
+    "share": 0.0467,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1698,7 +1733,7 @@
     "child_code": 692,
     "kind": "split",
     "year": 2017,
-    "share": 0.0407,
+    "share": 0.0409,
     "share_basis": "crime:3y",
     "share_years": [
      2017,
@@ -1766,34 +1801,26 @@
     "child_code": 696,
     "kind": "split",
     "year": 2017,
-    "share": 0.1738,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2017,
-     2018,
-     2019
-    ],
+    "share": 0.2446,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.2446,
     "weight": 1.0,
-    "grouped": false,
-    "why": "share 0.17 < 0.2"
+    "grouped": true,
+    "why": "share 0.24 >= 0.2"
    },
    {
     "parent_code": 514,
     "child_code": 697,
     "kind": "split",
     "year": 2017,
-    "share": 0.6118,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2017,
-     2018,
-     2019
-    ],
+    "share": 0.2236,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.2236,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.61 >= 0.2"
+    "why": "share 0.22 >= 0.2"
    },
    {
     "parent_code": 518,
@@ -1806,7 +1833,7 @@
     "area_share": null,
     "weight": 1.0,
     "grouped": true,
-    "why": "late pooling: the member's land sits in the holder's row from then on"
+    "why": "late pooling of a part: the member still files, part of its land sits in the holder's row"
    },
    {
     "parent_code": 512,
@@ -2051,17 +2078,13 @@
     "child_code": 712,
     "kind": "split",
     "year": 2019,
-    "share": 0.2222,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
+    "share": 0.4326,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.4326,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.22 >= 0.2"
+    "why": "share 0.43 >= 0.2"
    },
    {
     "parent_code": 255,
@@ -2085,85 +2108,65 @@
     "child_code": 714,
     "kind": "split",
     "year": 2019,
-    "share": 0.3333,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2022
-    ],
+    "share": 0.2747,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.2747,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.33 >= 0.2"
+    "why": "share 0.27 >= 0.2"
    },
    {
     "parent_code": 254,
     "child_code": 715,
     "kind": "split",
     "year": 2019,
-    "share": 0.0833,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
+    "share": 0.475,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.475,
     "weight": 1.0,
-    "grouped": false,
-    "why": "share 0.08 < 0.2"
+    "grouped": true,
+    "why": "share 0.47 >= 0.2"
    },
    {
     "parent_code": 253,
     "child_code": 716,
     "kind": "split",
     "year": 2019,
-    "share": 0.6759,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
+    "share": 0.3669,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.3669,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.68 >= 0.2"
+    "why": "share 0.37 >= 0.2"
    },
    {
     "parent_code": 260,
     "child_code": 717,
     "kind": "split",
     "year": 2019,
-    "share": 0.0,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
+    "share": 0.4661,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.4661,
     "weight": 1.0,
-    "grouped": false,
-    "why": "share 0.00 < 0.2"
+    "grouped": true,
+    "why": "share 0.47 >= 0.2"
    },
    {
     "parent_code": 236,
     "child_code": 718,
     "kind": "split",
     "year": 2017,
-    "share": 0.6389,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2017,
-     2018,
-     2019
-    ],
+    "share": 0.3671,
+    "share_basis": "area",
+    "share_years": [],
     "area_share": 0.3671,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.64 >= 0.2"
+    "why": "share 0.37 >= 0.2"
    },
    {
     "parent_code": 241,
@@ -2213,38 +2216,21 @@
     "why": "share 0.12 < 0.2"
    },
    {
-    "parent_code": 509,
+    "parent_code": 687,
     "child_code": 720,
     "kind": "split",
     "year": 2019,
-    "share": 0.0566,
+    "share": 0.4353,
     "share_basis": "crime:3y",
     "share_years": [
      2019,
      2020,
      2021
     ],
-    "area_share": 0.081,
-    "weight": 0.3071,
-    "grouped": false,
-    "why": "share 0.06 < 0.2"
-   },
-   {
-    "parent_code": 522,
-    "child_code": 720,
-    "kind": "split",
-    "year": 2019,
-    "share": 0.0926,
-    "share_basis": "crime:3y",
-    "share_years": [
-     2019,
-     2020,
-     2021
-    ],
-    "area_share": 0.2291,
-    "weight": 0.6929,
-    "grouped": false,
-    "why": "share 0.09 < 0.2"
+    "area_share": null,
+    "weight": 1.0,
+    "grouped": true,
+    "why": "share 0.44 >= 0.2"
    },
    {
     "parent_code": 512,
@@ -2417,21 +2403,33 @@
     "why": "share 0.41 >= 0.2"
    },
    {
+    "parent_code": 568,
+    "child_code": 730,
+    "kind": "reported_together",
+    "year": 2022,
+    "share": 0.0,
+    "share_basis": "area",
+    "share_years": [],
+    "area_share": 0.0,
+    "weight": 0.0,
+    "grouped": true,
+    "why": "late pooling of a part: the member still files, part of its land sits in the holder's row"
+   },
+   {
     "parent_code": 574,
     "child_code": 730,
     "kind": "split",
     "year": 2020,
-    "share": 0.6516,
-    "share_basis": "crime:3y",
+    "share": 0.5801,
+    "share_basis": "crime:2y",
     "share_years": [
      2020,
-     2021,
-     2022
+     2021
     ],
     "area_share": 0.5774,
     "weight": 1.0,
     "grouped": true,
-    "why": "share 0.65 >= 0.2"
+    "why": "share 0.58 >= 0.2"
    },
    {
     "parent_code": 595,
@@ -2671,8 +2669,8 @@
     "parent_code": 509,
     "child_code": 745,
     "kind": "split",
-    "year": 2022,
-    "share": 0.027,
+    "year": 2014,
+    "share": 0.0139,
     "share_basis": "crime:1y",
     "share_years": [
      2022
@@ -2680,7 +2678,7 @@
     "area_share": 0.1277,
     "weight": 0.1659,
     "grouped": false,
-    "why": "share 0.03 < 0.2"
+    "why": "share 0.01 < 0.2"
    },
    {
     "parent_code": 520,
@@ -2731,8 +2729,8 @@
     "parent_code": 509,
     "child_code": 748,
     "kind": "split",
-    "year": 2022,
-    "share": 0.1728,
+    "year": 2014,
+    "share": 0.0886,
     "share_basis": "crime:1y",
     "share_years": [
      2022
@@ -2740,14 +2738,14 @@
     "area_share": 0.0397,
     "weight": 0.0978,
     "grouped": false,
-    "why": "share 0.17 < 0.2"
+    "why": "share 0.09 < 0.2"
    },
    {
     "parent_code": 510,
     "child_code": 748,
     "kind": "split",
     "year": 2022,
-    "share": 0.1794,
+    "share": 0.0814,
     "share_basis": "crime:1y",
     "share_years": [
      2022
@@ -2755,7 +2753,7 @@
     "area_share": 0.1807,
     "weight": 0.2369,
     "grouped": false,
-    "why": "share 0.18 < 0.2"
+    "why": "share 0.08 < 0.2"
    },
    {
     "parent_code": 523,
@@ -2771,6 +2769,21 @@
     "weight": 0.6653,
     "grouped": true,
     "why": "share 0.51 >= 0.2"
+   },
+   {
+    "parent_code": 510,
+    "child_code": 749,
+    "kind": "split",
+    "year": 2022,
+    "share": 0.5461,
+    "share_basis": "crime:1y",
+    "share_years": [
+     2022
+    ],
+    "area_share": 0.3639,
+    "weight": 1.0,
+    "grouped": true,
+    "why": "share 0.55 >= 0.2"
    },
    {
     "parent_code": 506,
@@ -2821,50 +2834,46 @@
     "parent_code": 503,
     "child_code": 752,
     "kind": "split",
-    "year": 2010,
-    "share": 0.1056,
-    "share_basis": "crime:3y",
+    "year": 2022,
+    "share": 0.294,
+    "share_basis": "crime:1y",
     "share_years": [
-     2010,
-     2011,
-     2012
+     2022
     ],
     "area_share": 0.2923,
     "weight": 0.5489,
-    "grouped": false,
-    "why": "share 0.11 < 0.2"
+    "grouped": true,
+    "why": "share 0.29 >= 0.2"
    },
    {
     "parent_code": 515,
     "child_code": 752,
     "kind": "split",
-    "year": 2010,
-    "share": 0.0962,
-    "share_basis": "crime:3y",
+    "year": 2022,
+    "share": 0.2193,
+    "share_basis": "crime:1y",
     "share_years": [
-     2010,
-     2011,
-     2012
+     2022
     ],
     "area_share": 0.2773,
     "weight": 0.4511,
-    "grouped": false,
-    "why": "share 0.10 < 0.2"
+    "grouped": true,
+    "why": "share 0.22 >= 0.2"
    },
    {
     "parent_code": 503,
     "child_code": 753,
     "kind": "split",
     "year": 2022,
-    "share": 0.2604,
+    "share": 0.1838,
     "share_basis": "crime:1y",
     "share_years": [
      2022
     ],
     "area_share": 0.2437,
     "weight": 0.4169,
-    "grouped": true,
-    "why": "share 0.26 >= 0.2"
+    "grouped": false,
+    "why": "share 0.18 < 0.2"
    },
    {
     "parent_code": 504,
@@ -3104,6 +3113,17 @@
    }
   ],
   "map_only": [
+   {
+    "code": 483,
+    "name": "Mumbai Suburban",
+    "inside_before": [],
+    "inside_from": [
+     [
+      482,
+      2001
+     ]
+    ]
+   },
    {
     "code": 599,
     "name": "Mahe",
@@ -5743,6 +5763,7 @@
    "members": [
     233,
     236,
+    677,
     718
    ],
    "edges": [
@@ -5751,6 +5772,12 @@
      "child_code": 233,
      "kind": "split",
      "year": 2003
+    },
+    {
+     "parent_code": 233,
+     "child_code": 677,
+     "kind": "split",
+     "year": 2019
     },
     {
      "parent_code": 236,
@@ -5898,17 +5925,9 @@
    "name": "Tuensang",
    "largest_member_code": 249,
    "members": [
-    249,
-    615
+    249
    ],
-   "edges": [
-    {
-     "parent_code": 249,
-     "child_code": 615,
-     "kind": "split",
-     "year": 2007
-    }
-   ]
+   "edges": []
   },
   {
    "unit_id": "su_250",
@@ -5959,9 +5978,17 @@
    "name": "Churachandpur",
    "largest_member_code": 254,
    "members": [
-    254
+    254,
+    715
    ],
-   "edges": []
+   "edges": [
+    {
+     "parent_code": 254,
+     "child_code": 715,
+     "kind": "split",
+     "year": 2019
+    }
+   ]
   },
   {
    "unit_id": "su_255",
@@ -6037,9 +6064,17 @@
    "name": "Ukhrul",
    "largest_member_code": 260,
    "members": [
-    260
+    260,
+    717
    ],
-   "edges": []
+   "edges": [
+    {
+     "parent_code": 260,
+     "child_code": 717,
+     "kind": "split",
+     "year": 2019
+    }
+   ]
   },
   {
    "unit_id": "su_261",
@@ -8435,10 +8470,10 @@
    ],
    "edges": [
     {
-     "parent_code": 497,
-     "child_code": 665,
-     "kind": "split",
-     "year": 2014
+     "parent_code": 665,
+     "child_code": 497,
+     "kind": "reported_together",
+     "year": 2020
     }
    ]
   },
@@ -8533,20 +8568,37 @@
   },
   {
    "unit_id": "su_503",
-   "name": "Y.S.R.",
-   "largest_member_code": 504,
+   "name": "Spsr Nellore",
+   "largest_member_code": 515,
    "members": [
     503,
-    504,
-    753
+    515,
+    752
    ],
    "edges": [
     {
      "parent_code": 503,
-     "child_code": 753,
+     "child_code": 752,
      "kind": "split",
      "year": 2022
     },
+    {
+     "parent_code": 515,
+     "child_code": 752,
+     "kind": "split",
+     "year": 2022
+    }
+   ]
+  },
+  {
+   "unit_id": "su_504",
+   "name": "Y.S.R.",
+   "largest_member_code": 504,
+   "members": [
+    504,
+    753
+   ],
+   "edges": [
     {
      "parent_code": 504,
      "child_code": 753,
@@ -8624,12 +8676,20 @@
   },
   {
    "unit_id": "su_510",
-   "name": "Krishna",
-   "largest_member_code": 510,
+   "name": "Ntr",
+   "largest_member_code": 749,
    "members": [
-    510
+    510,
+    749
    ],
-   "edges": []
+   "edges": [
+    {
+     "parent_code": 510,
+     "child_code": 749,
+     "kind": "split",
+     "year": 2022
+    }
+   ]
   },
   {
    "unit_id": "su_511",
@@ -8703,9 +8763,16 @@
    "members": [
     514,
     518,
+    696,
     697
    ],
    "edges": [
+    {
+     "parent_code": 514,
+     "child_code": 696,
+     "kind": "split",
+     "year": 2017
+    },
     {
      "parent_code": 514,
      "child_code": 697,
@@ -8719,15 +8786,6 @@
      "year": 2017
     }
    ]
-  },
-  {
-   "unit_id": "su_515",
-   "name": "Spsr Nellore",
-   "largest_member_code": 515,
-   "members": [
-    515
-   ],
-   "edges": []
   },
   {
    "unit_id": "su_516",
@@ -8846,17 +8904,19 @@
    "name": "Bengaluru Urban",
    "largest_member_code": 525,
    "members": [
-    525,
+    525
+   ],
+   "edges": []
+  },
+  {
+   "unit_id": "su_526",
+   "name": "Bengaluru Rural",
+   "largest_member_code": 526,
+   "members": [
     526,
     631
    ],
    "edges": [
-    {
-     "parent_code": 526,
-     "child_code": 525,
-     "kind": "reported_together",
-     "year": 2014
-    },
     {
      "parent_code": 526,
      "child_code": 631,
@@ -9263,9 +9323,31 @@
    "name": "Chennai",
    "largest_member_code": 568,
    "members": [
-    568
+    568,
+    574,
+    589,
+    730
    ],
-   "edges": []
+   "edges": [
+    {
+     "parent_code": 568,
+     "child_code": 589,
+     "kind": "reported_together",
+     "year": 2022
+    },
+    {
+     "parent_code": 568,
+     "child_code": 730,
+     "kind": "reported_together",
+     "year": 2022
+    },
+    {
+     "parent_code": 574,
+     "child_code": 730,
+     "kind": "split",
+     "year": 2020
+    }
+   ]
   },
   {
    "unit_id": "su_569",
@@ -9325,23 +9407,6 @@
     572
    ],
    "edges": []
-  },
-  {
-   "unit_id": "su_574",
-   "name": "Chengalpattu",
-   "largest_member_code": 730,
-   "members": [
-    574,
-    730
-   ],
-   "edges": [
-    {
-     "parent_code": 574,
-     "child_code": 730,
-     "kind": "split",
-     "year": 2020
-    }
-   ]
   },
   {
    "unit_id": "su_575",
@@ -9465,15 +9530,6 @@
    "largest_member_code": 588,
    "members": [
     588
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_589",
-   "name": "Thiruvallur",
-   "largest_member_code": 589,
-   "members": [
-    589
    ],
    "edges": []
   },
@@ -9689,6 +9745,15 @@
    "edges": []
   },
   {
+   "unit_id": "su_615",
+   "name": "Longleng",
+   "largest_member_code": 615,
+   "members": [
+    615
+   ],
+   "edges": []
+  },
+  {
    "unit_id": "su_616",
    "name": "Baksa",
    "largest_member_code": 616,
@@ -9877,15 +9942,6 @@
    "edges": []
   },
   {
-   "unit_id": "su_677",
-   "name": "Kra Daadi",
-   "largest_member_code": 677,
-   "members": [
-    677
-   ],
-   "edges": []
-  },
-  {
    "unit_id": "su_679",
    "name": "Siang",
    "largest_member_code": 679,
@@ -9926,9 +9982,17 @@
    "name": "Jayashankar Bhupalapally",
    "largest_member_code": 687,
    "members": [
-    687
+    687,
+    720
    ],
-   "edges": []
+   "edges": [
+    {
+     "parent_code": 687,
+     "child_code": 720,
+     "kind": "split",
+     "year": 2019
+    }
+   ]
   },
   {
    "unit_id": "su_688",
@@ -9963,15 +10027,6 @@
    "largest_member_code": 695,
    "members": [
     695
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_696",
-   "name": "Suryapet",
-   "largest_member_code": 696,
-   "members": [
-    696
    ],
    "edges": []
   },
@@ -10048,38 +10103,11 @@
    "edges": []
   },
   {
-   "unit_id": "su_715",
-   "name": "Pherzawl",
-   "largest_member_code": 715,
-   "members": [
-    715
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_717",
-   "name": "Kamjong",
-   "largest_member_code": 717,
-   "members": [
-    717
-   ],
-   "edges": []
-  },
-  {
    "unit_id": "su_719",
    "name": "Lower Siang",
    "largest_member_code": 719,
    "members": [
     719
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_720",
-   "name": "Mulugu",
-   "largest_member_code": 720,
-   "members": [
-    720
    ],
    "edges": []
   },
@@ -10170,24 +10198,6 @@
    "largest_member_code": 745,
    "members": [
     745
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_749",
-   "name": "Ntr",
-   "largest_member_code": 749,
-   "members": [
-    749
-   ],
-   "edges": []
-  },
-  {
-   "unit_id": "su_752",
-   "name": "Tirupati",
-   "largest_member_code": 752,
-   "members": [
-    752
    ],
    "edges": []
   },

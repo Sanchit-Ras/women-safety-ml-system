@@ -1,8 +1,9 @@
 export const num = (n) => Math.round(n).toLocaleString("en-IN");
 export const pct = (x) => `${Math.round(x * 100)}%`;
 
-// "up 31%", "down 4%", "about the same"
+// "up 31%", "down 4%", "about the same"; no percentage when there is none (too few cases to compare)
 export function changeText(change) {
+  if (change == null) return "too few cases to compare";
   const p = Math.round(change * 100);
   return p > 0 ? `up ${p}%` : p < 0 ? `down ${-p}%` : "about the same";
 }

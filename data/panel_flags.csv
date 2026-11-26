@@ -3,6 +3,7 @@ district_code,year,rule,category,value,usual,doubtful,message
 50,2014,collapse,cruelty_by_husband,0,102.5,1,police unit Haridwar: 0 in 2014 vs a median of 102.5 over the unit's other years
 56,2004,collapse,kidnapping_abduction,0,61,1,police unit UDHAMSINGH NAGAR: 0 in 2004 vs a median of 61 over the unit's other years
 56,2005,collapse,kidnapping_abduction,1,61,1,police unit UDHAMSINGH NAGAR: 1 in 2005 vs a median of 61 over the unit's other years
+58,2017,unit_change,,369,235,0,"police units ambala urban, g r p (235 cases in 2016) do not file in 2017; units ambala, grp first file (369); the district's total goes 235 -> 369, +98 beyond its state's change"
 60,2002,spike,insult_to_modesty,1122,81,1,police unit FARIDABAD: 1122 in 2002 vs a median of 81 over the unit's other years
 60,2003,spike,insult_to_modesty,980,81,1,police unit FARIDABAD: 980 in 2003 vs a median of 81 over the unit's other years
 60,2007,collapse,insult_to_modesty,0,90.5,1,police unit FARIDABAD: 0 in 2007 vs a median of 90.5 over the unit's other years
@@ -28,6 +29,7 @@ district_code,year,rule,category,value,usual,doubtful,message
 83,2014,spike,insult_to_modesty,665,31.5,1,police unit South: 665 in 2014 vs a median of 31.5 over the unit's other years
 83,2015,spike,assault_on_women,1183,92.5,1,police unit South: 1183 in 2015 vs a median of 92.5 over the unit's other years
 83,2015,spike,insult_to_modesty,520,31.5,1,police unit South: 520 in 2015 vs a median of 31.5 over the unit's other years
+84,2017,unit_change,,1845,1424,0,"police units none (0 cases in 2016) do not file in 2017; units dwarka first file (1,129); the district's total goes 1,424 -> 1,845, +633 beyond its state's change"
 85,2001,collapse,cruelty_by_husband,22,243.5,1,police unit WEST: 22 in 2001 vs a median of 243.5 over the unit's other years
 85,2002,collapse,cruelty_by_husband,16,243.5,1,police unit WEST: 16 in 2002 vs a median of 243.5 over the unit's other years
 85,2013,spike,insult_to_modesty,94,7.5,0,police unit WEST: 94 in 2013 vs a median of 7.5 over the unit's other years
@@ -210,9 +212,12 @@ district_code,year,rule,category,value,usual,doubtful,message
 303,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 304,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 305,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+306,2017,unit_change,,,,0,lineage (split 2017): until 2016 part of district 704's land is in district 306's row
 306,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 307,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 308,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+309,2012,unit_change,,778,540,0,"police units none (0 cases in 2011) do not file in 2012; units siliguripc first file (552); the district's total goes 540 -> 778, +207 beyond its state's change"
+309,2014,unit_change,,1120,1294,0,"police units siliguri grp, siliguripc (1,015 cases in 2013) do not file in 2014; units siliguri g r p, siliguri pc first file (749); the district's total goes 1,294 -> 1,120, -472 beyond its state's change"
 309,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 310,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 311,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
@@ -234,8 +239,10 @@ district_code,year,rule,category,value,usual,doubtful,message
 317,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 318,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 319,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+319,2020,unit_change,,3388,2044,0,"police units murshidabad (2,044 cases in 2019) do not file in 2020; units jangipur police district, murshidabad police district first file (3,388); the district's total goes 2,044 -> 3,388, +904 beyond its state's change"
 320,2005,spike,importation_of_girls,60,0,0,police unit NADIA: 60 in 2005 vs a median of 0 over the unit's other years
 320,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+320,2020,unit_change,,2485,1427,0,"police units nadia (1,427 cases in 2019) do not file in 2020; units krishnagar, ranaghat first file (2,485); the district's total goes 1,427 -> 2,485, +751 beyond its state's change"
 321,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 324,2013,spike,cruelty_by_husband,252,22.5,1,police unit DEOGHAR: 252 in 2013 vs a median of 22.5 over the unit's other years
 324,2014,spike,kidnapping_abduction,63,4.5,1,police unit Deoghar: 63 in 2014 vs a median of 4.5 over the unit's other years
@@ -355,29 +362,39 @@ district_code,year,rule,category,value,usual,doubtful,message
 459,2020,collapse,kidnapping_abduction,0,58.5,0,police unit Surat City: 0 in 2020 vs a median of 58.5 over the unit's other years
 468,2018,collapse,kidnapping_abduction,5,87,0,police unit Amravati Commissionerate: 5 in 2018 vs a median of 87 over the unit's other years
 469,2020,collapse,kidnapping_abduction,4,53.5,0,police unit Aurangabad Rural: 4 in 2020 vs a median of 53.5 over the unit's other years
-483,2015,spike,kidnapping_abduction,163,10.5,1,police unit Navi Mumbai: 163 in 2015 vs a median of 10.5 over the unit's other years
 484,2018,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2018 vs a median of 86 over the unit's other years
 484,2019,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2019 vs a median of 86 over the unit's other years
 484,2020,collapse,kidnapping_abduction,1,86,0,police unit Nagpur Rural: 1 in 2020 vs a median of 86 over the unit's other years
 487,2020,collapse,kidnapping_abduction,0,188,1,police unit Nasik Commissionerate: 0 in 2020 vs a median of 188 over the unit's other years
 491,2019,collapse,kidnapping_abduction,0,65.5,1,police unit Raigad: 0 in 2019 vs a median of 65.5 over the unit's other years
+497,2015,spike,kidnapping_abduction,163,10.5,0,police unit Navi Mumbai: 163 in 2015 vs a median of 10.5 over the unit's other years
 497,2019,collapse,kidnapping_abduction,0,103,0,police unit Thane Rural: 0 in 2019 vs a median of 103 over the unit's other years
+497,2020,unit_change,,,,0,lineage (reported_together 2020): from 2020 part of district 665's land is in district 497's row
 500,2013,spike,insult_to_modesty,750,33.5,1,police unit YAVATMAL: 750 in 2013 vs a median of 33.5 over the unit's other years
 500,2014,spike,insult_to_modesty,504,33.5,1,police unit Yavatmal: 504 in 2014 vs a median of 33.5 over the unit's other years
 501,2016,spike,insult_to_modesty,63,6,0,police unit Adilabad: 63 in 2016 vs a median of 6 over the unit's other years
+501,2017,unit_change,,,,0,lineage (split 2017): until 2016 part of district 684's land is in district 501's row
 502,2007,collapse,cruelty_by_husband,0,152.5,1,police unit ANANTAPUR: 0 in 2007 vs a median of 152.5 over the unit's other years
 502,2008,collapse,cruelty_by_husband,0,152.5,1,police unit ANANTAPUR: 0 in 2008 vs a median of 152.5 over the unit's other years
 503,2015,collapse,insult_to_modesty,1,181.5,1,police unit Chittoor: 1 in 2015 vs a median of 181.5 over the unit's other years
+503,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 752's land is in district 503's row
+508,2017,unit_change,,,,0,lineage (split 2017): until 2016 part of district 686's land is in district 508's row
 509,2008,collapse,insult_to_modesty,24,243,1,police unit KHAMMAM: 24 in 2008 vs a median of 243 over the unit's other years
+510,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 749's land is in district 510's row
+515,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 752's land is in district 515's row
 517,2017,collapse,insult_to_modesty,24,288,1,police unit Prakasham: 24 in 2017 vs a median of 288 over the unit's other years
 518,2010,spike,insult_to_modesty,1257,125.5,1,police unit CYBERABAD: 1257 in 2010 vs a median of 125.5 over the unit's other years
+518,2017,unit_change,,,,0,lineage (reported_together 2017): from 2017 part of district 518's land is in district 697's row
 520,2001,spike,insult_to_modesty,462,36.5,1,police unit VISAKHAPATNAM: 462 in 2001 vs a median of 36.5 over the unit's other years
+522,2017,unit_change,,,,0,lineage (split 2017): until 2016 part of district 689's land is in district 522's row
 523,2006,collapse,cruelty_by_husband,4,662,1,police unit WEST GODAVARI: 4 in 2006 vs a median of 662 over the unit's other years
 525,2012,spike,kidnapping_abduction,433,32,1,police unit BANGALORE COMMR.: 433 in 2012 vs a median of 32 over the unit's other years
 525,2013,spike,kidnapping_abduction,538,32,1,police unit BANGALORE COMMR.: 538 in 2013 vs a median of 32 over the unit's other years
-525,2016,spike,kidnapping_abduction,174,8,0,police unit Bengaluru District: 174 in 2016 vs a median of 8 over the unit's other years
-525,2022,spike,kidnapping_abduction,194,8,0,police unit Bengaluru District: 194 in 2022 vs a median of 8 over the unit's other years
+526,2016,spike,kidnapping_abduction,174,8,1,police unit Bengaluru District: 174 in 2016 vs a median of 8 over the unit's other years
+526,2022,spike,kidnapping_abduction,194,8,1,police unit Bengaluru District: 194 in 2022 vs a median of 8 over the unit's other years
+536,2014,unit_change,,208,302,0,"police units dharwad commr, dharwad rural (302 cases in 2013) do not file in 2014; units dharwad, hubballi dharwad city first file (208); the district's total goes 302 -> 208, -141 beyond its state's change"
 542,2022,spike,kidnapping_abduction,52,3.5,1,police unit Kolar: 52 in 2022 vs a median of 3.5 over the unit's other years
+545,2014,unit_change,,632,281,0,"police units mysore commr, mysore rural (281 cases in 2013) do not file in 2014; units mysuru city, mysuru district first file (632); the district's total goes 281 -> 632, +307 beyond its state's change"
 545,2016,spike,kidnapping_abduction,70,1,1,police unit Mysuru City: 70 in 2016 vs a median of 1 over the unit's other years
 548,2019,collapse,kidnapping_abduction,0,54.5,1,police unit Tumakuru: 0 in 2019 vs a median of 54.5 over the unit's other years
 548,2020,collapse,kidnapping_abduction,2,54.5,1,police unit Tumakuru: 2 in 2020 vs a median of 54.5 over the unit's other years
@@ -386,8 +403,11 @@ district_code,year,rule,category,value,usual,doubtful,message
 558,2002,collapse,assault_on_women,0,92.5,1,police unit KASARGOD: 0 in 2002 vs a median of 92.5 over the unit's other years
 561,2011,spike,insult_to_modesty,100,9.5,0,police unit KOZHIKODE COMMR.: 100 in 2011 vs a median of 9.5 over the unit's other years
 565,2014,spike,assault_on_women,74,6.5,0,police unit Railways: 74 in 2014 vs a median of 6.5 over the unit's other years
+566,2022,unit_missing,,718,1313,1,"police units thrissur commissionerate (652 cases in 2021) do not file in 2022; units none first file (0); the district's total goes 1,313 -> 718, -683 beyond its state's change"
 568,2009,collapse,insult_to_modesty,10,133.5,1,police unit CHENNAI: 10 in 2009 vs a median of 133.5 over the unit's other years
 568,2015,collapse,insult_to_modesty,2,133.5,1,police unit Chennai: 2 in 2015 vs a median of 133.5 over the unit's other years
+568,2022,unit_change,,,,0,lineage (reported_together 2022): from 2022 part of district 568's land is in district 589's row
+568,2022,unit_change,,,,0,lineage (reported_together 2022): from 2022 part of district 568's land is in district 730's row
 570,2001,spike,insult_to_modesty,50,4,1,police unit CUDDALORE: 50 in 2001 vs a median of 4 over the unit's other years
 570,2004,spike,insult_to_modesty,53,4,1,police unit CUDDALORE: 53 in 2004 vs a median of 4 over the unit's other years
 570,2006,spike,insult_to_modesty,65,4,1,police unit CUDDALORE: 65 in 2006 vs a median of 4 over the unit's other years
@@ -397,16 +417,22 @@ district_code,year,rule,category,value,usual,doubtful,message
 572,2001,collapse,cruelty_by_husband,8,91,1,police unit DINDIGUL: 8 in 2001 vs a median of 91 over the unit's other years
 573,2016,collapse,rape,1,55,1,police unit Erode: 1 in 2016 vs a median of 55 over the unit's other years
 574,2003,spike,insult_to_modesty,60,3.5,1,police unit KANCHIPURAM: 60 in 2003 vs a median of 3.5 over the unit's other years
+574,2020,unit_change,,,,0,lineage (split 2020): until 2019 part of district 730's land is in district 574's row
 575,2016,collapse,rape,5,64,1,police unit Kanyakumari: 5 in 2016 vs a median of 64 over the unit's other years
 577,2004,spike,insult_to_modesty,74,2,1,police unit KRISHNAGIRI: 74 in 2004 vs a median of 2 over the unit's other years
+578,2014,unit_change,,746,641,0,"police units madurai rural, madurai urban (641 cases in 2013) do not file in 2014; units madurai, madurai city first file (746); the district's total goes 641 -> 746, +214 beyond its state's change"
 578,2016,collapse,rape,6,62,0,police unit Madurai City: 6 in 2016 vs a median of 62 over the unit's other years
+581,2009,unit_change,,,,0,lineage (split 2009): until 2008 part of district 610's land is in district 581's row
 584,2021,spike,kidnapping_abduction,76,3.5,1,police unit Salem City: 76 in 2021 vs a median of 3.5 over the unit's other years
 588,2010,spike,insult_to_modesty,65,5,1,police unit THENI: 65 in 2010 vs a median of 5 over the unit's other years
 588,2016,collapse,rape,4,72,1,police unit Theni: 4 in 2016 vs a median of 72 over the unit's other years
+589,2022,unit_change,,,,0,lineage (reported_together 2022): from 2022 part of district 568's land is in district 589's row
 591,2016,collapse,rape,5,70.5,1,police unit Trichy: 5 in 2016 vs a median of 70.5 over the unit's other years
 592,2001,spike,insult_to_modesty,62,0,1,police unit THIRUNELVELI RURAL: 62 in 2001 vs a median of 0 over the unit's other years
 592,2002,spike,insult_to_modesty,52,0,1,police unit THIRUNELVELI RURAL: 52 in 2002 vs a median of 0 over the unit's other years
 592,2006,spike,insult_to_modesty,62,0,1,police unit THIRUNELVELI RURAL: 62 in 2006 vs a median of 0 over the unit's other years
+592,2014,area_unit_change,,312,800,0,"police units thirunelveli rural, thirunelveli urban (800 cases in 2013) do not file in 2014; units thirunelveli, thirunelveli city first file (312); the area's total goes 800 -> 312, -352 beyond its state's change"
+592,2014,unit_change,,312,800,0,"police units thirunelveli rural, thirunelveli urban (800 cases in 2013) do not file in 2014; units thirunelveli, thirunelveli city first file (312); the district's total goes 800 -> 312, -352 beyond its state's change"
 594,2001,spike,assault_on_women,94,5,1,police unit THOOTHUGUDI: 94 in 2001 vs a median of 5 over the unit's other years
 594,2002,spike,assault_on_women,121,5,1,police unit THOOTHUGUDI: 121 in 2002 vs a median of 5 over the unit's other years
 594,2003,spike,assault_on_women,76,5,1,police unit THOOTHUGUDI: 76 in 2003 vs a median of 5 over the unit's other years
@@ -415,8 +441,14 @@ district_code,year,rule,category,value,usual,doubtful,message
 597,2013,collapse,insult_to_modesty,0,74,1,police unit VIRUDHUNAGAR: 0 in 2013 vs a median of 74 over the unit's other years
 597,2014,collapse,insult_to_modesty,0,74,1,police unit Virudhunagar: 0 in 2014 vs a median of 74 over the unit's other years
 597,2015,collapse,insult_to_modesty,2,74,1,police unit Virudhunagar: 2 in 2015 vs a median of 74 over the unit's other years
+598,2018,zero_year,,0,16.5,1,"every count is 0, against a median of 16.5 cases in the district's other years"
+598,2019,zero_year,,0,16.5,1,"every count is 0, against a median of 16.5 cases in the district's other years"
+598,2020,zero_year,,0,16.5,1,"every count is 0, against a median of 16.5 cases in the district's other years"
+598,2021,zero_year,,0,16.5,1,"every count is 0, against a median of 16.5 cases in the district's other years"
+598,2022,zero_year,,0,16.5,1,"every count is 0, against a median of 16.5 cases in the district's other years"
 600,2016,collapse,rape,1,57,1,police unit Puducherry: 1 in 2016 vs a median of 57 over the unit's other years
 603,2007,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+610,2009,unit_change,,,,0,lineage (split 2009): until 2008 part of district 610's land is in district 581's row
 616,2015,spike,assault_on_women,96,8,1,police unit Baska: 96 in 2015 vs a median of 8 over the unit's other years
 618,2015,spike,insult_to_modesty,59,0,0,police unit Guwahati City: 59 in 2015 vs a median of 0 over the unit's other years
 631,2017,collapse,kidnapping_abduction,4,61.5,1,police unit Ramanagara: 4 in 2017 vs a median of 61.5 over the unit's other years
@@ -427,15 +459,25 @@ district_code,year,rule,category,value,usual,doubtful,message
 661,2020,collapse,cruelty_by_husband,0,111,1,police unit Hapur: 0 in 2020 vs a median of 111 over the unit's other years
 664,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 665,2020,collapse,kidnapping_abduction,0,274.5,1,police unit Palghar: 0 in 2020 vs a median of 274.5 over the unit's other years
+665,2020,unit_change,,,,0,lineage (reported_together 2020): from 2020 part of district 665's land is in district 497's row
 683,2017,collapse,assault_on_women,0,85,1,police unit Rajanna Siricilla: 0 in 2017 vs a median of 85 over the unit's other years
+697,2017,unit_change,,,,0,lineage (reported_together 2017): from 2017 part of district 518's land is in district 697's row
+697,2017,unit_change,,,,0,lineage (reported_together 2017): from 2017 part of district 700's land is in district 697's row
 697,2019,collapse,insult_to_modesty,0,82,0,police unit Rachakonda Commissionerate: 0 in 2019 vs a median of 82 over the unit's other years
 697,2022,spike,insult_to_modesty,255,20,0,police unit Rachakonda Commissionerate: 255 in 2022 vs a median of 20 over the unit's other years
 702,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 703,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
+704,2017,unit_change,,,,0,lineage (split 2017): until 2016 part of district 704's land is in district 306's row
 704,2019,repeated_year,,,,1,32 of the state's 34 police units with 10+ cases file exactly their 2018 numbers
 707,2017,collapse,cruelty_by_husband,0,279.5,1,police unit South Salmara: 0 in 2017 vs a median of 279.5 over the unit's other years
 707,2017,collapse,kidnapping_abduction,0,62.5,1,police unit South Salmara: 0 in 2017 vs a median of 62.5 over the unit's other years
 707,2019,collapse,cruelty_by_husband,0,279.5,1,police unit South Salmara: 0 in 2019 vs a median of 279.5 over the unit's other years
 707,2019,collapse,kidnapping_abduction,0,62.5,1,police unit South Salmara: 0 in 2019 vs a median of 62.5 over the unit's other years
 710,2014,missing_year,,,,1,"no row in the file for this year, and no lineage fact places it inside another district"
+730,2020,unit_change,,,,0,lineage (split 2020): until 2019 part of district 730's land is in district 574's row
+730,2022,unit_change,,,,0,lineage (reported_together 2022): from 2022 part of district 568's land is in district 730's row
+733,2014,area_unit_change,,312,800,0,"police units thirunelveli rural, thirunelveli urban (800 cases in 2013) do not file in 2014; units thirunelveli, thirunelveli city first file (312); the area's total goes 800 -> 312, -352 beyond its state's change"
+749,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 749's land is in district 510's row
 752,2017,spike,insult_to_modesty,55,1,1,police unit Tirupathi Urban: 55 in 2017 vs a median of 1 over the unit's other years
+752,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 752's land is in district 503's row
+752,2022,unit_change,,,,0,lineage (split 2022): until 2021 part of district 752's land is in district 515's row

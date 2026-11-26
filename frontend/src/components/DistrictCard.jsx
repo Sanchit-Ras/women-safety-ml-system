@@ -19,7 +19,9 @@ function Trend({ d, t, w, title }) {
           ? `${title}, ${t.from_year} to ${t.to_year}`
           : t.begins === "doubt"
             ? `Since ${t.from_year}: NCRB's ${w.from_year} figure is in doubt (see the notes below)`
-            : `Since ${t.from_year}, its first year with today's borders`}
+            : t.begins === "units"
+              ? `Since ${t.from_year}: its police units changed in between (see the notes below)`
+              : `Since ${t.from_year}, its first year with today's borders`}
       </p>
       {area && (
         <p className="text-sm text-slate-600">
@@ -52,8 +54,9 @@ function Trends({ d, meta }) {
   if (!long && !recent) {
     return (
       <p className="text-slate-600 border-t border-slate-100 pt-4">
-        No fair comparison over time: {d.name} has no two years that can be compared (its borders changed recently, a
-        year is missing, or NCRB's figure for a year is in doubt). The chart and the notes below show what is known.
+        No fair comparison over time: {d.name} has no two years that can be compared (its borders or its police units
+        changed, a year is missing, or NCRB's figure for a year is in doubt). The chart and the notes below show what is
+        known.
       </p>
     );
   }
@@ -129,7 +132,7 @@ export default function DistrictCard({ district: d, meta, watchOpen = false }) {
         <>
           <p className="text-slate-700">
             <span className="text-3xl font-display font-bold text-slate-900">{num(d.latest_total)}</span>{" "}
-            crimes against women reported in {d.latest_year}
+            cases reported in {d.latest_year} in the seven offence categories
           </p>
           <div>
             <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-2">Every year, {d.series[0][0]} to {d.latest_year}</p>

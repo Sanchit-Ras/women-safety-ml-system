@@ -63,6 +63,30 @@ files, not to create them.
 - **Unit of analysis.** NCRB counts by *police reporting unit* (`registration_circles` in Eras B/C;
   the `DISTRICT` column in Era A, which also contains entries like `guntakal rly.` and `grp`).
   The GeoJSON is administrative districts. Units must be aggregated to districts before joining.
+- **Police units filed under the wrong district (corrections of 2026-11-26).** Each is a row of
+  `unit_map.csv` with its evidence. Outer North (Delhi, from 2019) was filed under New Delhi's
+  code: its cases came from North West's units, which fell by 924 when it first filed 800. Kanpur
+  Outer (2021) was filed under Kanpur Dehat: it is the rural police of Kanpur Nagar. The Navi Mumbai
+  commissionerate was filed under Mumbai Suburban in every year: it polices Navi Mumbai (Thane) and
+  Panvel and Uran (Raigad), so it goes to Thane, and Mumbai Suburban, whose crimes are in the Mumbai
+  commissionerate's row, has no row of its own. "Bengaluru District" (from 2014) was filed under
+  Bengaluru Urban: it is the Bengaluru Rural district police. SPUWAC, Delhi's women's police unit,
+  was filed under New Delhi, where it was more than half of New Delhi's cases in some years: it
+  belongs to no district and goes to Delhi's state-level bucket. Two of these (Navi Mumbai and
+  Bengaluru District) had reached the 2001-2014 file through the name-to-code list, which takes
+  NCRB's newer files as given: the only lookup errors found among the 879 lookups.
+- **One police unit, two districts.** Some units cover parts of two districts and are filed under one:
+  the Rachakonda commissionerate under Yadadri Bhuvanagiri (2017-22), Mira-Bhayandar Vasai-Virar
+  under Thane (Thane and Palghar, 2020-22), Avadi under Thiruvallur and Tambaram under Chengalpattu
+  (both take part of Chennai, 2022). These are `reported_together` rows of `lineage.csv` whose
+  district still files; the districts are compared together across the change, and neither on
+  its own. Where NCRB's row for a new district held only its city police before the district was
+  formed (Vijayawada city under NTR, Tirupati Urban under Tirupati, until 2021), the split is dated
+  when the district was formed (2022) and the years before are compared only together.
+- **Wrong state in the 2017 rows.** NCRB files 13 Uttarakhand district rows under Uttar Pradesh and 2
+  Karaikal rows under Lakshadweep in 2017. A row takes its district's state when that state already
+  existed that year; rows filed under the state they belonged to then (Telangana's under Andhra
+  Pradesh before 2014, Ladakh's under Jammu and Kashmir before 2020) stay as filed.
 - **District boundaries changed.** Telangana was carved out of Andhra Pradesh in 2014 and many
   districts were split or renamed between 2014 and 2017 (e.g. `Y.S.R.` = `Cuddapah`,
   `Ananthapuramu` = `Anantapur`). Resolving these is the resolver module's job.

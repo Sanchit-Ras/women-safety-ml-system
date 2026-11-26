@@ -15,9 +15,14 @@ The share of a lineage edge is measured where both sides report separately: for 
 years before it. Each year's ratio is the pooled unit's total over the holder unit's total. The pooled
 unit is the member as it stood the year before the edge took effect (its own pooled children count with
 it; a district that joined it later does not), the holder unit is the holder's as the lineage stood just
-before a split or just after a join, and a year counts only when filed rows cover each unit exactly. The mean of the ratios is the share; ``share_basis``
-says how many years it rests on (``crime:3y`` .. ``crime:1y``). With no such year the old map's area share
-stands in (``area``). With neither, nothing is estimated and the report says so.
+before a split or just after a join, and a year counts only when filed rows cover each unit exactly. A row also
+fails that test when, in that year, it holds part of a district outside the unit that it does not hold in every year
+(a police unit covering two districts and filed under one of them, such as the Rachakonda commissionerate under
+Yadadri Bhuvanagiri from 2017): measured on such a row, a share would carry land the holder's earlier rows do not
+have. The mean of the ratios is the share; ``share_basis`` says how many years it rests on (``crime:3y`` ..
+``crime:1y``). When there is no such year, or those years hold fewer than ``MIN_SHARE_CASES`` cases in all and the
+old map drew no polygon of the member's own (so the holder's old polygon holds the member's land), the old map's area
+share stands in (``area``). With neither, nothing is estimated and the report says so.
 
 A district carved from several parents takes a part from each; its filed total is divided among the
 parents by the old map's area overlap before shares are measured (equal parts, flagged, when the map
@@ -63,6 +68,8 @@ AREA_PATH = lineage.OVERLAP_CSV
 REPORTS_DIR = lineage.REPORTS_DIR
 GROUP_THRESHOLD = 0.2
 BASIS_YEARS = 3
+MIN_SHARE_CASES = 30         # below this many cases behind a crime share, the land share is steadier (8 cases against 1 is not 0.89)
+GATE_TOLERANCE = 1e-9        # 0.19999999999999998 is 0.2: a share is compared with the threshold after this much slack
 MIN_OVERLAP = 0.05           # an old polygon counts as a district's own only if at least this much of it lies there today
 SPLIT, JOIN = "split", "reported_together"
 BASES = ("observed", "remainder", "crime:3y", "crime:2y", "crime:1y", "area")        # strongest first
@@ -202,6 +209,16 @@ class Rebaser:
         for p in self.poolings:
             self.out_edges[p.holder].append(p)
             self.in_edges[p.member].append(p)
+        # Edges that put part of a district in a holder's row while that district is also counted elsewhere (it files a
+        # row of its own, or it is map-only) and that do not hold in every year: the holder's row is then not the same
+        # land as in its other years, so no share is measured on it.
+        first, last = (self.years[0], self.years[-1]) if self.years else (0, 0)
+        self.part_edges: dict[int, list[Pooling]] = defaultdict(list)
+        for p in known:
+            active = [y for y in self.years if p.active(y)]
+            files_meanwhile = any(y in self.filed_years.get(p.member, ()) for y in active)
+            if (p.member in self.map_only or files_meanwhile) and 0 < len(active) < len(self.years):
+                self.part_edges[p.holder].append(p)
         self._tops: dict[tuple[int, int], frozenset] = {}
         self._contents: dict[int, dict[int, set[int]]] = {}
         self._polygons: dict[int, set[tuple[str, str]]] = {}   # code -> the old map's (state, name) polygons that were it
@@ -352,6 +369,8 @@ class Rebaser:
         for t in filed_in:
             if any(e not in X for e in self.contents(t, y)):
                 return None
+            if any(p.active(y) and p.member not in X for p in self.part_edges.get(t, ())):
+                return None                                      # the row also holds part of a district outside X this year
         return vec
 
     # -- shares --------------------------------------------------------------------------------------------------
@@ -369,7 +388,7 @@ class Rebaser:
                 self.diag["zero_weight"].append({"edge": p})
                 continue
             candidates = ([y for y in self.years if y >= t] if p.kind == SPLIT else [y for y in reversed(self.years) if y < t])
-            ratios, used = [], []
+            ratios, used, cases = [], [], 0.0
             for y in candidates:
                 vm, vh = self.value(M, y), self.value(H_rest, y)
                 if vm is None or vh is None:
@@ -379,9 +398,14 @@ class Rebaser:
                     continue
                 ratios.append(num / den)
                 used.append(y)
+                cases += den
                 if len(ratios) == self.basis_years:
                     break
-            if ratios:
+            if ratios and cases < MIN_SHARE_CASES and area_share is not None and not self._holder_polygons(p.member):
+                # the land share stands for the member's part only when the old map drew no polygon for the member itself
+                self.shares[p] = Share(area_share, "area", [], area_share)
+                self.diag["few_cases"].append({"edge": p, "cases": cases, "crime_share": float(np.mean(ratios))})
+            elif ratios:
                 self.shares[p] = Share(float(np.mean(ratios)), f"crime:{len(ratios)}y", used, area_share)
             elif area_share is not None:
                 self.shares[p] = Share(area_share, "area", [], area_share)
@@ -539,17 +563,22 @@ class Rebaser:
     def group_edges(self) -> list[dict]:
         """Every pooling with its share and whether it joins a group; map-only moves add their two edges."""
         first_year = min(self.years) if self.years else 0
+        parts = {q for qs in self.part_edges.values() for q in qs}
         out = []
         for p in self.poolings:
             s = self.shares[p]
-            if self.weights[p] == 0:
+            if p.kind == JOIN and p.year > first_year and p in parts:
+                # a police unit that covers part of a district still filing its own row: the two rows hold each other's land
+                # from then on whatever the old map says, so they are grouped (no weight is used: nothing is estimated)
+                grouped, why = True, "late pooling of a part: the member still files, part of its land sits in the holder's row"
+            elif self.weights[p] == 0:
                 grouped, why = False, "the old map gives this holder no land in the member: nothing moves"
             elif p.kind == JOIN and p.year > first_year:
                 grouped, why = True, "late pooling: the member's land sits in the holder's row from then on"
             elif s.share is None:
                 grouped, why = False, "no share: nothing estimated"
             else:
-                grouped = s.share >= self.threshold
+                grouped = s.share >= self.threshold - GATE_TOLERANCE
                 why = f"share {s.share:.2f} {'>=' if grouped else '<'} {self.threshold}"
             out.append({"parent_code": p.parent_child[0], "child_code": p.parent_child[1], "kind": p.kind, "year": p.year,
                         "share": s.share, "share_basis": s.basis, "share_years": s.years, "area_share": s.area_share,
@@ -559,7 +588,7 @@ class Rebaser:
                 continue
             old = max(note["inside_before"], key=lambda t: self.area_share(t[0], note["code"]) or 0)
             share = self.area_share(old[0], note["code"])
-            grouped = share is not None and share >= self.threshold
+            grouped = share is not None and share >= self.threshold - GATE_TOLERANCE
             why = (f"map-only {note['name']} moves between holders; area share of {self.names[old[0]]} "
                    f"{'unknown' if share is None else f'{share:.2f}'} {'>=' if grouped else '<'} {self.threshold}")
             for p in [q for q in self.map_only_poolings if q.member == note["code"]]:
@@ -630,11 +659,13 @@ def write_report(rb: Rebaser, df: pd.DataFrame, units: list[dict], path: Path, c
     no_ev = sorted({r['edge'] for r in rb.diag.get("no_estimate", [])}, key=lambda p: p.parent_child)
     lines += ["", "## Edges with no share evidence (nothing estimated)", ""]
     lines += [f"- {p.label(names)}" for p in no_ev] or ["None."]
-    hm = defaultdict(list)
-    for d in rb.diag.get("holder_missing", []):
-        hm[d["edge"]].append(d["year"])
-    lines += ["", f"## Edges whose holder filed nothing that year ({len(hm)}; the member stays missing)", ""]
-    lines += [f"- {p.label(names)}: {', '.join(map(str, sorted(ys)))}" for p, ys in sorted(hm.items(), key=lambda kv: kv[0].parent_child)] or ["None."]
+    few = sorted(rb.diag.get("few_cases", []), key=lambda d: d["edge"].parent_child)
+    lines += ["", f"## Crime shares from fewer than {MIN_SHARE_CASES} cases ({len(few)}; the land share is used instead)", ""]
+    lines += [f"- {d['edge'].label(names)}: {d['cases']:.0f} cases, crime share {d['crime_share']:.2f}, land share "
+              f"{rb.shares[d['edge']].share:.2f}" for d in few] or ["None."]
+    parts = sorted({p for ps in rb.part_edges.values() for p in ps}, key=lambda p: p.parent_child)
+    lines += ["", f"## Rows that hold part of another district in some years ({len(parts)}; no share is measured on those years)", ""]
+    lines += [f"- {p.label(names)}" for p in parts] or ["None."]
     unresolved = defaultdict(list)
     for d in rb.diag.get("holder_unresolved", []):
         unresolved[d["member"]].append(d["year"])
@@ -734,7 +765,7 @@ def build_rebased(conn, *, parquet_path: Path = PARQUET_PATH, units_path: Path =
                      for nt in rb.map_only_notes()]})
     reports_dir = Path(reports_dir)
     today = date.today().isoformat()
-    nodes = [{"district_code": c, "name": d["name"], "in_files": d.get("in_files", 1)} for c, d in rb.districts.items()]
+    nodes = [{"district_code": c, "name": d["name"], "in_files": int(c in rb.filed_years)} for c, d in rb.districts.items()]
     lineage.write_report(units, reports_dir / f"{today}_stable_units.md", nodes)
     write_report(rb, df, units, reports_dir / f"{today}_rebasing.md", changes)
     dist = df[df["district_code"].notna()]
@@ -748,6 +779,7 @@ def build_rebased(conn, *, parquet_path: Path = PARQUET_PATH, units_path: Path =
             "splits_without_year": len(skipped), "map_only": len(rb.map_only),
             "groups": meta["n_groups"], "largest_group": meta["largest_group_size"], "grouping_edges": meta["n_edges_used"],
             "weight_overrides": len(rb.diag.get("weight_overrides", [])), "orphan_weights": len(rb.diag.get("orphan_weights", [])),
+            "few_case_shares": len(rb.diag.get("few_cases", [])),
             "pieces": int(len(pieces)),
             "units_appeared": len(changes["appeared"]), "units_disappeared": len(changes["disappeared"]),
             "parquet": str(parquet_path.relative_to(ROOT)) if parquet_path.is_relative_to(ROOT) else str(parquet_path)}

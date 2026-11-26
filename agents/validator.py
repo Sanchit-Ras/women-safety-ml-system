@@ -111,7 +111,8 @@ def validate(conn, era: str | None = None) -> dict:
     unresolved = df["district_code"].isna()
     for idx in df.index[unresolved]:
         r = df.loc[idx]
-        if (r["era"], norm_state(r["state"]), norm(r["district"])) not in bucket:
+        unit = r["district"] if r["era"] in NAME_KEYED_ERAS else (r["registration_circle"] or "")   # the 2016+ files key by circle
+        if (r["era"], norm_state(r["state"]), norm(unit)) not in bucket:
             add(r["id"], {"rule": "unresolved", "field": "district_code", "message": "no district and no verified bucket"})
 
     # year inside the era

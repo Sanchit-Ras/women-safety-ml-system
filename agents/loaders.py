@@ -46,6 +46,11 @@ ERA_A = "2001_2014"
 NAME_KEYED_ERAS = ("2001_2014", "2015")          # no codes in the file: state + unit name resolve through the unit map
 # A verified mapping to one of these kinds says "this unit has no district": the state's unallocated bucket.
 UNALLOCATED_KINDS = ("railway", "not_a_district", "unknown")
+# States and union territories that did not exist for part of the data: a row filed under the state it belonged to then
+# (Telangana's districts under Andhra Pradesh before 2014) is right as filed. A row filed under another state when its
+# district's own state already existed is a filing error and takes the district's state (Uttarakhand's 13 districts
+# under Uttar Pradesh in the 2017 rows).
+STATE_FROM_YEAR = {36: 2014, 37: 2020, 38: 2020}         # Telangana; Ladakh; Dadra and Nagar Haveli and Daman and Diu
 
 _INSERT_RECORD = (
     "INSERT INTO records (raw_row_id, era, state, district, registration_circle, state_code, district_code, year, "
@@ -194,7 +199,8 @@ def build_records_with_crosswalk(conn, era: str, *, fixes: str = "verified", fix
         unit_map = _unit_map(conn, era)
     else:
         overrides = {k: v[0] for k, v in _unit_map(conn, era).items()}    # a verified row for this era wins over the file
-    summary = {"era": era, "records": 0, "extended_rows": 0, "not_reported_cells": 0, "overrides_applied": 0,
+        district_state = {int(c): int(s) for c, s in conn.execute("SELECT district_code, state_code FROM districts")}
+    summary = {"era": era, "records": 0, "extended_rows": 0, "not_reported_cells": 0, "overrides_applied": 0, "state_corrected": 0,
                "records_with_missing_counts": 0, "unallocated": 0, "unmapped_units": set()}
     escalations: list[tuple[dict, list[dict]]] = []
     _clear_era(conn, era)
@@ -216,6 +222,10 @@ def build_records_with_crosswalk(conn, era: str, *, fixes: str = "verified", fix
                 else:
                     code = int(row["district_code"])
                 state_code, district, circle = int(row["state_code"]), row["district_name"], row["registration_circles"]
+                home = district_state.get(code)
+                if home is not None and home != state_code and year >= STATE_FROM_YEAR.get(home, 0):
+                    state_code = home
+                    summary["state_corrected"] += 1
             core, extended, violations, skipped = _fold_counts(row, mapping, series, not_reported, year)
             summary["not_reported_cells"] += skipped
             rec = _Record(raw_row_id=int(row["raw_row_id"]), era=era, source_file=row["source_file"],

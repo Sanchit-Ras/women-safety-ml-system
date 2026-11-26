@@ -140,6 +140,56 @@ def test_no_percentage_rests_on_a_doubtful_year():
     assert compare({2: {2019}})[2] == plain[2]                                 # a doubtful year in between changes nothing
 
 
+def test_no_comparison_spans_a_change_of_police_units_and_an_area_needs_its_members_own_numbers():
+    windows = {"all": (None, RECENT)}
+    compare = lambda **kw: {c: f["all"] for c, f in export_app.summaries(small_panel(), UNITS, windows, **kw)[0].items()}   # noqa: E731
+    plain = compare()
+    broken = compare(breaks={1: {2019}})                                          # district 1's police units changed in 2019
+    assert (broken[1]["from_year"], broken[1]["begins"], broken[1]["from_total"]) == (2019, "units", 120.0)
+    assert compare(breaks={1: {2017}})[1] == plain[1]                             # a change in the first year itself spans nothing
+    assert compare(breaks={1: {2022}})[1] is None                                 # in the last year: nothing after it to compare
+    assert compare(area_breaks={2: {2020}})[2] is None and compare(area_breaks={2: {2020}})[3] is None
+    assert compare(crossing={"u23": {2017}})[2] is None                           # an estimate crosses the area's border in 2017
+    assert compare(crossing={"u23": {2019}})[2] == plain[2]                       # only the compared years matter
+    facts, _ = export_app.summaries(small_panel(), UNITS, windows, quiet={1})
+    assert facts[1]["rank"] is None and facts[1]["top"] is None and facts[4]["rank"] is not None
+
+
+def test_a_state_change_on_too_few_cases_is_not_given():
+    _facts, meta = export_app.summaries(small_panel(), UNITS, {"all": (None, RECENT)}, min_cases=200)
+    assert meta["trends"]["all"]["states"]["2"]["change"] is None                 # 65 cases in its first year
+    assert meta["trends"]["all"]["states"]["1"]["change"] == 0.1702 and meta["trends"]["all"]["india"]["change"] == 0.2167
+
+
+def test_estimated_pieces_that_cross_an_areas_border_mark_its_years():
+    pieces = pd.DataFrame([{"member_code": 3, "holder_code": 2, "kind": "split", "year": 2017, "amount": 40.0},   # inside the area
+                           {"member_code": 3, "holder_code": 7, "kind": "split", "year": 2018, "amount": 5.0},    # from outside
+                           {"member_code": 9, "holder_code": 2, "kind": "split", "year": 2019, "amount": 2.0},    # to outside
+                           {"member_code": 9, "holder_code": 3, "kind": "split", "year": 2020, "amount": 0.0}])   # nothing moved
+    assert export_app.crossing_years(pieces, UNITS) == {"u23": {2018, 2019}}
+    assert export_app.crossing_years(None, UNITS) == {}
+
+
+def test_the_notes_say_what_a_police_unit_or_a_shared_row_changed():
+    row = pd.Series({"message": "police units old (100 cases in 2018) do not file in 2019; units north, south first file (180); "
+                                "the district's total goes 100 -> 180, +80 beyond its state's change", "value": 180.0, "usual": 100.0})
+    assert export_app.unit_note(row, 2019) == ("In 2019 the police units NCRB files for it changed (old stopped, north, south began), "
+                                               "and its total went from 100 to 180, far from its state's change that year; years "
+                                               "before 2019 are not compared with later ones.")
+    parts = [{"member": 5, "holder": 1, "kind": "reported_together", "year": 2020, "files": True},
+             {"member": 6, "holder": 1, "kind": "split", "year": 2022, "files": True}]
+    nm = lambda c: f"District {c}"                                                # noqa: E731
+    one = export_app.shared_notes(1, parts, 2017, nm)
+    assert one[0].startswith("From 2020 its numbers also hold part of District 5: one police unit covers parts of both")
+    assert one[1] == ("Until 2021 its numbers also held part of today's District 6, so those years are compared with later "
+                      "ones only together with District 6.")
+    assert export_app.shared_notes(5, parts, 2017, nm)[0].startswith("From 2020 part of it is counted under District 1")
+    assert export_app.shared_notes(6, parts, 2017, nm)[0].startswith("Until 2021 NCRB's row for it held only part of today's district")
+    always = [{"member": 5, "holder": 1, "kind": "reported_together", "year": 2017, "files": True}]
+    assert export_app.shared_notes(1, always, 2017, nm) == ["In every year its numbers also hold part of District 5: one police unit "
+                                                           "covers parts of both and NCRB files it here."]
+
+
 def flag(code, year, rule, category="", value=None, usual=None, doubtful=1):
     return {"district_code": code, "year": year, "rule": rule, "category": category, "value": value, "usual": usual,
             "doubtful": doubtful, "message": "from the flags file"}
@@ -238,7 +288,9 @@ def test_every_summary_agrees_with_the_districts_own_numbers(app_data):
     assert (windows["long"]["from_year"], windows["recent"]["from_year"]) == (first, 2017)
     india = {y: t for y, t, _k in app_data["meta"]["india_series"]}
     assert list(india) == list(range(first, last + 1))
-    doubt = export_app.panel_flags.doubtful_years(export_app.panel_flags.read())           # no percentage rests on these years
+    flags = export_app.panel_flags.read()
+    doubt = export_app.panel_flags.doubtful_years(flags)                                   # no percentage rests on these years
+    breaks, area_breaks = export_app.panel_flags.breaks(flags), export_app.panel_flags.breaks(flags, "area_unit_change")
     assert len(doubt) > 100
     for name, m in windows.items():
         assert (india[m["from_year"]], india[m["to_year"]]) == (m["india"]["from_total"], m["india"]["to_total"])
@@ -260,14 +312,42 @@ def test_every_summary_agrees_with_the_districts_own_numbers(app_data):
             else:
                 assert len(d["unit_members"]) > 1 and t["from_year"] == m["from_year"]
                 assert not any(y in doubt.get(c, ()) for c in d["unit_members"] for y in (t["from_year"], t["to_year"]))
+                assert not any(t["from_year"] < y <= t["to_year"] for c in d["unit_members"] for y in area_breaks.get(c, ()))
+            if t["scope"] == "district":                                                  # no change of police units in between
+                assert not any(t["from_year"] < y <= t["to_year"] for y in breaks.get(d["code"], ()))
         compared = sum((d["summary"][name] or {}).get("from_year") == m["from_year"] for d in app_data["districts"].values())
-        assert compared > (600 if name == "long" else 650), name                          # over the window's own years
+        assert compared > (550 if name == "long" else 650), name                          # over the window's own years
     for d in app_data["districts"].values():
         s = d["summary"]
         if s["rank"]:
             assert 1 <= s["rank"]["rank"] <= s["rank"]["of"] and s["rank"]["year"] == d["latest_year"]
         if s["top"]:
             assert d["latest"][s["top"]["category"]] == max(d["latest"].values())
+
+
+def test_the_committed_summaries_and_table_are_what_the_export_computes_now(app_data):
+    """A changed panel, flags file or rule without a re-export fails here (the watch list is checked against its report)."""
+    rebased = pd.read_parquet(unit_panel.REBASED_PATH)
+    units_data = json.loads(unit_panel.UNITS_PATH.read_text(encoding="utf-8"))
+    units = {u["unit_id"]: [int(m) for m in u["members"]] for u in units_data["units"]}
+    flags = export_app.panel_flags.read()
+    doubt = export_app.panel_flags.doubtful_years(flags)
+    pieces = pd.read_csv(unit_panel.PIECES_PATH)
+    _parts, quiet = export_app.shared_rows(units_data, rebased)
+    facts, trends = export_app.summaries(rebased, units, doubt=doubt, breaks=export_app.panel_flags.breaks(flags),
+                                         area_breaks=export_app.panel_flags.breaks(flags, "area_unit_change"),
+                                         crossing=export_app.crossing_years(pieces, units), quiet=quiet)
+    now = json.loads(json.dumps({str(c): f for c, f in facts.items()}))
+    assert {c: d["summary"] for c, d in app_data["districts"].items() if c in now} == now
+    assert app_data["meta"]["trends"] == json.loads(json.dumps(trends["trends"]))
+    table = export_app.dataset(rebased, *export_app.names(), doubt)
+    committed = pd.read_csv(export_app.DATASET, keep_default_na=False)
+    assert list(committed.columns) == list(table.columns) and len(committed) == len(table)
+    for c in (*export_app.CORE_CATEGORIES, "total"):
+        assert np.allclose(committed[c].astype(float), table[c].astype(float), atol=1e-9), c
+    assert (committed[["district_code", "year", "how_counted", "in_doubt"]].astype(str).values
+            == table[["district_code", "year", "how_counted", "in_doubt"]].astype(str).values).all()
+    assert np.allclose(committed[list(export_app.CORE_CATEGORIES)].sum(axis=1), committed["total"], atol=1e-6)   # a row adds up
 
 
 def test_the_app_lists_the_doubtful_years_of_the_flags_file(app_data):
@@ -282,6 +362,11 @@ def test_the_app_lists_the_doubtful_years_of_the_flags_file(app_data):
         notes = app_data["districts"][str(g["code"])]["notes"]
         assert any(f"no row for this district in {g['year']}" in n for n in notes), g
     assert sum(g["districts"] for g in m["repeated"]) == (doubtful["rule"] == "repeated_year").sum()
+    assert [(g["name"], g["year"]) for g in m["zero"]] == [("Karaikal", y) for y in range(2018, 2023)]
+    assert [(g["name"], g["year"]) for g in m["incomplete"]] == [("Thrissur", 2022)]
+    assert m["unit_changes"] > 0 and m["unit_share"] == export_app.panel_flags.UNIT_SHARE
+    thrissur = app_data["districts"]["566"]
+    assert thrissur["summary"]["recent"] is None and any("is incomplete" in n for n in thrissur["notes"])
     assert all(v["later"] + v["none"] > 0 for v in m["changed"].values())
 
 

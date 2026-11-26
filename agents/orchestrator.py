@@ -101,7 +101,8 @@ def build(conn, *, fixes: str = "verified", registry: bool = True, raw_files: di
     trace.run("validate", lambda: validator.validate(conn))
     result = trace.run("panel", lambda: panel.build_panel(conn, parquet_path))
     rebased = trace.run("rebase", lambda: rebase.build_rebased(conn, **{"weights_path": paths["split_weights"], **(rebase_paths or {})}))
-    flagged = trace.run("flags", lambda: flags.build_flags(conn, flags_path))
+    units_path = (rebase_paths or {}).get("units_path", rebase.UNITS_PATH)
+    flagged = trace.run("flags", lambda: flags.build_flags(conn, flags_path, units_path))
     shutil.copyfile(trace.path, Path(trace_dir) / "latest.jsonl")
     return {"run_id": run_id, "trace": str(trace.path), "steps": len(trace.lines), "panel": result, "rebased": rebased, "flags": flagged}
 

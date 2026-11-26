@@ -14,12 +14,50 @@ NAMES.update({6: "J", 7: "K", 8: "G", 9: "P", 10: "Q"})
 
 def test_a_district_that_joined_the_member_later_is_not_part_of_the_split_unit():
     filed = {(1, y): 100 for y in range(2001, 2008)} | {(2, y): 50 for y in range(2005, 2008)} | {(6, y): 1000 for y in range(2001, 2008)}
-    split, join = Pooling(2, 1, SPLIT, 2005), Pooling(6, 2, JOIN, 2005)           # J joins B in 2005 but keeps filing
+    split, join = Pooling(2, 1, SPLIT, 2005), Pooling(6, 2, JOIN, 2005)           # part of J sits in B's row from 2005; J keeps filing
     rb = Rebaser(panel(filed), [split, join], districts((1, 2, 6)))
     df = rb.run()
-    assert rb.shares[split].share == pytest.approx(1 / 3)                            # 50 / (100 + 50), J's 1000 left out
-    assert row(df, 2, 2001)["total"] == pytest.approx(100 / 3) and row(df, 6, 2001)["share_basis"] == "observed"
+    # B's rows from 2005 hold part of J, which A's rows before 2005 never held: measured on them, B's share would carry J's
+    # part into A's past. No crime share, and without an old map nothing is estimated (the Rachakonda case).
+    assert rb.shares[split].share is None and join in rb.part_edges[2]
     assert set(df[df["district_code"] == 6]["share_basis"]) == {"observed"}          # the join never fires: J files every year
+    with_map = Rebaser(panel(filed), [split, join], districts((1, 2, 6)), area([("A", 2, 0.3, 0.9), ("A", 1, 0.7, 1.0)]))
+    with_map.run()
+    assert (with_map.shares[split].share, with_map.shares[split].basis) == (pytest.approx(0.3), "area")    # the land share instead
+    grouped = {(e["parent_code"], e["child_code"]): e for e in with_map.group_edges()}
+    assert grouped[(6, 2)]["grouped"] and grouped[(6, 2)]["why"].startswith("late pooling of a part")
+
+
+def test_a_row_that_holds_part_of_a_district_in_every_year_is_still_measured():
+    filed = {(1, y): 100 for y in range(2001, 2008)} | {(2, y): 50 for y in range(2005, 2008)} | {(6, y): 1000 for y in range(2001, 2008)}
+    split, join = Pooling(2, 1, SPLIT, 2005), Pooling(6, 1, JOIN, 2001)           # part of J in A's row in every year: no change
+    rb = Rebaser(panel(filed), [split, join], districts((1, 2, 6)))
+    rb.run()
+    assert not rb.part_edges and rb.shares[split].basis == "crime:3y"                 # measured on the rows, as before
+
+
+def test_a_share_from_a_handful_of_cases_gives_way_to_the_land_share_unless_the_old_map_drew_the_member():
+    filed = {(1, y): 4 for y in range(2001, 2008)} | {(2, y): 2 for y in range(2005, 2008)}        # 6 cases a year, 18 in three years
+    split = Pooling(2, 1, SPLIT, 2005)
+    rb = Rebaser(panel(filed), [split], districts((1, 2)), area([("A", 2, 0.25, 0.9), ("A", 1, 0.75, 1.0)]))
+    rb.run()
+    assert (rb.shares[split].share, rb.shares[split].basis) == (pytest.approx(0.25), "area") and rb.diag["few_cases"][0]["cases"] == 18
+    drawn = Rebaser(panel(filed), [split], districts((1, 2)), area([("A", 2, 0.25, 0.9), ("A", 1, 0.75, 1.0), ("B", 2, 1.0, 0.9)]))
+    drawn.run()                                                                     # the old map has B itself: its land share means nothing
+    assert drawn.shares[split].basis == "crime:3y" and drawn.shares[split].share == pytest.approx(1 / 3)
+    many = Rebaser(panel({k: 10 * v for k, v in filed.items()}), [split], districts((1, 2)), area([("A", 2, 0.25, 0.9), ("A", 1, 0.75, 1.0)]))
+    many.run()
+    assert many.shares[split].basis == "crime:3y"                                   # 180 cases: the crime share stands
+
+
+def test_a_share_that_is_the_threshold_up_to_float_rounding_groups():
+    filed = {(1, y): 0.8 for y in range(2001, 2008)} | {(2, y): 0.2 for y in range(2005, 2008)}
+    filed = {k: v * 1000 for k, v in filed.items()}
+    split = Pooling(2, 1, SPLIT, 2005)
+    rb = Rebaser(panel(filed), [split], districts((1, 2)))
+    rb.run()
+    rb.shares[split] = type(rb.shares[split])(0.19999999999999998, "crime:3y", [2005, 2006, 2007], None)
+    assert rb.group_edges()[0]["grouped"]
 
 
 def test_a_grandchild_carved_in_the_members_own_split_year_stays_on_the_members_side():
