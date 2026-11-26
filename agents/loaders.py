@@ -17,8 +17,10 @@ Two steps per era, both rerunnable:
       'excluded'); the district comes from the unit map like 2001-14, because the workbook has no codes.
     - 2016 and 2017+: verified column fixes first (the 2018-22 column rotation), then the verified
       crosswalk folds source columns into categories; core categories go to ``records``, the other
-      fourteen to ``extended_counts``. Codes come from the file unless a verified unit-map row for
-      that era overrides the circle (the Sipahijala pattern).
+      fourteen to ``extended_counts``. From 2017 three POCSO Act columns (child rape, sexual assault
+      of children, child sexual harassment) count in the core series of the same act (the crosswalk's
+      core_category), because before the Act they were filed under those IPC heads. Codes come from
+      the file unless a verified unit-map row for that era overrides the circle (the Sipahijala pattern).
 
 A count cell that is empty in a column the file does not carry at all that year (``kidnapping_for_ransom``
 from 2019) is "not reported" and contributes nothing, counted in the summary. An empty cell in a column
@@ -37,7 +39,7 @@ from agents import store
 from agents.resolver import load_registry, map_states
 from agents.schemas import CORE_CATEGORIES, CrimeRecord
 from data_ingestion import ncrb_xlsx
-from data_ingestion.crosswalk import ERA_A_DEFINITIONS, ERA_FILES, apply_column_fixes, core_of, read_fixes, verified_mapping
+from data_ingestion.crosswalk import ERA_A_DEFINITIONS, ERA_FILES, apply_column_fixes, read_fixes, verified_core, verified_mapping
 from data_ingestion.normalize import norm, norm_state
 
 ERA_A = "2001_2014"
@@ -139,8 +141,11 @@ def build_records_era_a(conn, *, registry: dict | None = None) -> dict:
     return summary
 
 
-def _fold_counts(row, mapping: dict[str, str], not_reported: pd.DataFrame, year: int) -> tuple[dict, dict, list[dict], int]:
-    """One raw row's crime cells -> (core counts, extended counts, violations, not-reported cells)."""
+def _fold_counts(row, mapping: dict[str, str], series: dict[str, str], not_reported: pd.DataFrame,
+                 year: int) -> tuple[dict, dict, list[dict], int]:
+    """One raw row's crime cells -> (core counts, extended counts, violations, not-reported cells). ``series`` says
+    which of the seven a column is counted in (its own category, or the IPC head a POCSO column was folded into);
+    every other column goes to its extended category. A cell is counted once."""
     core = {c: 0 for c in CORE_CATEGORIES}
     extended: dict[str, int] = {}
     violations: list[dict] = []
@@ -155,7 +160,7 @@ def _fold_counts(row, mapping: dict[str, str], not_reported: pd.DataFrame, year:
             continue
         if v != int(v):
             violations.append({"rule": "non_integer_count", "field": col, "message": f"{v} is not a whole number"})
-        target = core_of(cat)
+        target = series.get(col)
         if target:
             core[target] += int(v)
         else:
@@ -173,6 +178,7 @@ def build_records_with_crosswalk(conn, era: str, *, fixes: str = "verified", fix
     mapping = verified_mapping(conn, era)                                   # source column -> category
     if not mapping:
         raise ValueError(f"no verified crosswalk rows for era {era}: run `python -m data_ingestion.crosswalk apply` first")
+    series = verified_core(conn, era)                                       # source column -> which of the seven it counts in
     for col in mapping:
         df[col] = pd.to_numeric(df[col], errors="coerce")                   # '' -> NaN, '20.0' -> 20.0
     df["year"] = pd.to_numeric(df["YEAR" if "YEAR" in df.columns else "year"]).astype(int)
@@ -210,7 +216,7 @@ def build_records_with_crosswalk(conn, era: str, *, fixes: str = "verified", fix
                 else:
                     code = int(row["district_code"])
                 state_code, district, circle = int(row["state_code"]), row["district_name"], row["registration_circles"]
-            core, extended, violations, skipped = _fold_counts(row, mapping, not_reported, year)
+            core, extended, violations, skipped = _fold_counts(row, mapping, series, not_reported, year)
             summary["not_reported_cells"] += skipped
             rec = _Record(raw_row_id=int(row["raw_row_id"]), era=era, source_file=row["source_file"],
                           source_row=int(row["source_row"]), state=row["state_name"], district=district,

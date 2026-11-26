@@ -6,8 +6,13 @@ Two tiers, but only ONE decision per column:
                      Every column of every era gets exactly one. Categories that only
                      exist from 2016 (acid attack, POCSO, cyber, ...) are kept and shown
                      for those years, never stretched back to 2001.
-* ``core_category``  derived, never typed: the same name when ``category`` is one of the
-                     seven that exist in every era (the 2001-2022 series), else empty.
+* ``core_category``  the 2001-2022 series the column is counted in. Derived, never typed: the same
+                     name when ``category`` is one of the seven that exist in every era, else empty.
+                     One exception, a reviewer's decision typed in this column: a POCSO Act column
+                     may name the IPC head of the same act (``schemas.SERIES_FOLDS``: child rape under
+                     rape, sexual assault of children under assault, child sexual harassment under
+                     insult), because before the Act those cases were filed under that head. Its
+                     ``category`` stays ``pocso_act``, so NCRB's own heads still reconcile.
 
 Era A (2001-2014) has exactly the seven core columns, so it is mapped by definition.
 Eras B (2016) and C (2017+) are proposed by the model, one call per era, into
@@ -44,7 +49,7 @@ from agents import store
 from agents.llm_client import build_client
 from agents import prompts
 from agents.prompts import PROJECT_CONTEXT
-from agents.schemas import CORE_CATEGORIES, EXTENDED_CATEGORIES
+from agents.schemas import CORE_CATEGORIES, EXTENDED_CATEGORIES, SERIES_FOLDS
 from data_ingestion import ncrb_xlsx
 from data_ingestion.profile import KEY_COLS_BC
 
@@ -109,9 +114,13 @@ class CrosswalkProposal(BaseModel):
     mappings: list[ColumnMapping]
 
 
-def core_of(category: str) -> str:
-    """The core name when the category is one of the seven, else empty. Derived, never typed."""
-    return category if category in CORE_CATEGORIES else ""
+def core_of(category: str, typed: str = "") -> str:
+    """The core series a column is counted in: the category itself when it is one of the seven; the core a reviewer
+    typed when the category may be folded into it (SERIES_FOLDS); else empty. Any other typed value is ignored, so a
+    core left behind by a changed category cannot survive."""
+    if category in CORE_CATEGORIES:
+        return category
+    return typed if typed in SERIES_FOLDS.get(category, ()) else ""
 
 
 def era_columns(era: str) -> list[str]:
@@ -164,7 +173,7 @@ def write_rows(path: Path, rows: dict[tuple[str, str], dict], order: dict[tuple[
         writer.writeheader()
         for key in sorted(rows, key=lambda k: (ERA_ORDER[k[0]], order.get(k, 10**6), k[1])):
             r = {c: rows[key].get(c, "") for c in CSV_COLUMNS}
-            r["core_category"] = core_of(r["category"])           # derived, never typed: recomputed on every write
+            r["core_category"] = core_of(r["category"], r["core_category"])   # recomputed on every write; only an allowed fold is kept
             writer.writerow(r)
 
 
@@ -361,11 +370,17 @@ def typical_change(series: pd.Series, years: list[int]) -> float:
 
 def continuity(rows: dict, frames: dict[str, pd.DataFrame] | None = None) -> tuple[pd.DataFrame, dict[tuple, str]]:
     frames = frames or load_era_frames("proposed")
-    table, col_totals = category_totals(rows, frames)
+    by_category, col_totals = category_totals(rows, frames)
+    core = {key: core_of(r.get("category", ""), r.get("core_category", "")) for key, r in rows.items()}
+    # The seven series: each core category's own columns, plus the columns of another category folded into it
+    table = by_category.loc[[c for c in CORE_CATEGORIES if c in by_category.index]].copy()
+    for key, cat in core.items():
+        if cat in table.index and rows[key].get("category") != cat:
+            for y, v in col_totals.get(key, {}).items():
+                table.at[cat, y] += v
     evidence: dict[tuple, str] = {}
-    for (era, col), r in rows.items():
-        cat = core_of(r.get("category", ""))
-        if era not in BOUNDARY or not cat or (era, col) not in col_totals:
+    for (era, col), cat in core.items():
+        if era not in BOUNDARY or cat not in table.index or (era, col) not in col_totals:
             continue
         y1 = BOUNDARY[era][1]
         earlier = [y for y in table.columns if y < y1]                 # the latest year the files have before this era
@@ -380,7 +395,7 @@ def continuity(rows: dict, frames: dict[str, pd.DataFrame] | None = None) -> tup
         evidence[(era, col)] = (f"auto: {cat} {y0}->{y1} is {with_col / base - 1:+.0%} with this column, "
                                 f"{(with_col - alone) / base - 1:+.0%} without; typical in-era yearly change "
                                 f"{typical_change(table.loc[cat], sorted(in_era)):.0%}; this column alone = {alone:,} in {y1}")
-    return table.loc[[c for c in CORE_CATEGORIES if c in table.index]], evidence
+    return table, evidence
 
 
 def annotate(csv_path: Path = CSV_PATH, frames: dict[str, pd.DataFrame] | None = None) -> pd.DataFrame:
@@ -404,7 +419,7 @@ def apply(conn, *, csv_path: Path = CSV_PATH) -> dict:
         category = r["category"].strip()
         if category not in EXTENDED_CATEGORIES and category != EXCLUDED:
             raise ValueError(f"{era}/{col}: '{category}' is not a known category; allowed: {(*EXTENDED_CATEGORIES, EXCLUDED)}")
-        core = core_of(category)                                  # the CSV's core column is ignored: it is derived
+        core = core_of(category, (r.get("core_category") or "").strip())   # derived; a typed core counts only as an allowed fold
         conn.execute("INSERT OR REPLACE INTO crosswalk (era, source_column, category, core_category, reason, proposed_by, "
                      "verified) VALUES (?, ?, ?, ?, ?, ?, 1)", (era, col, category, core or None, r["reason"], r["proposed_by"]))
         loaded[era] = loaded.get(era, 0) + 1
@@ -414,10 +429,18 @@ def apply(conn, *, csv_path: Path = CSV_PATH) -> dict:
 
 def verified_mapping(conn, era: str) -> dict[str, str]:
     """For the loaders: source column -> harmonised category, verified rows only, 'excluded' columns left out.
-    Use core_of() for the seven-category series."""
+    Use verified_core() for the seven-category series."""
     return {r["source_column"]: r["category"]
             for r in conn.execute("SELECT source_column, category FROM crosswalk WHERE era = ? AND verified = 1 "
                                   "AND category != ?", (era, EXCLUDED))}
+
+
+def verified_core(conn, era: str) -> dict[str, str]:
+    """Source column -> the core series it is counted in, for the verified columns that are in one: its own category
+    when that is one of the seven, or the IPC head a POCSO column was folded into."""
+    return {r["source_column"]: r["core_category"]
+            for r in conn.execute("SELECT source_column, core_category FROM crosswalk WHERE era = ? AND verified = 1 "
+                                  "AND core_category IS NOT NULL", (era,))}
 
 
 def main(argv: list[str] | None = None) -> None:

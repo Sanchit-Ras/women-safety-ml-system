@@ -42,10 +42,10 @@ from typing import get_args
 
 from dotenv import load_dotenv
 
-from agents.schemas import CORE_CATEGORIES, EXTENDED_CATEGORIES, Era
+from agents.schemas import CORE_CATEGORIES, EXTENDED_CATEGORIES, SERIES_FOLDS, Era
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 # The source eras in time order: one row each in the ``eras`` table. The five tables that carry an era
 # column reference it, so a new source file is a new row here, not a schema change. ``Era`` in
@@ -66,6 +66,10 @@ _category_check = "(" + ", ".join(f"'{c}'" for c in CORE_CATEGORIES) + ")"
 _extended_check = "(" + ", ".join(f"'{c}'" for c in EXTENDED_CATEGORIES) + ")"
 _crosswalk_category_check = "(" + ", ".join(f"'{c}'" for c in (*EXTENDED_CATEGORIES, "excluded")) + ")"
 _extended_only_check = "(" + ", ".join(f"'{c}'" for c in EXTENDED_CATEGORIES if c not in CORE_CATEGORIES) + ")"
+# core_category = category, or one of the folds schemas.SERIES_FOLDS allows (a POCSO column counted under its IPC head)
+_core_rule = " OR ".join(["core_category = category",
+                          *(f"(category = '{cat}' AND core_category IN (" + ", ".join(f"'{c}'" for c in cores) + "))"
+                            for cat, cores in SERIES_FOLDS.items())])
 _count_columns = ",\n    ".join(f"{c} INTEGER NOT NULL CHECK ({c} >= 0)" for c in CORE_CATEGORIES)
 _real_count_columns = ",\n    ".join(f"{c} REAL NOT NULL CHECK ({c} >= 0)" for c in CORE_CATEGORIES)
 _basis_check = "('observed', 'remainder', 'crime:3y', 'crime:2y', 'crime:1y', 'area')"
@@ -112,6 +116,9 @@ CREATE TABLE IF NOT EXISTS {name} (
 EXTENDED_DDL = f"""
 -- The 14 categories the 2016+ files add beyond the seven core ones (acid attack, POCSO, ...).
 -- One row per (record, category): kept for district summaries, never part of the comparable series.
+-- A column the crosswalk counts in a core series (three POCSO Act heads from 2017) is in the record's
+-- core count and is not repeated here, so every source cell is counted once: pocso_act here is the
+-- Act's other heads. NCRB's whole POCSO head is the sum of the columns whose crosswalk category is pocso_act.
 CREATE TABLE IF NOT EXISTS extended_counts (
     record_id INTEGER NOT NULL REFERENCES records(id),
     category  TEXT NOT NULL CHECK (category IN {_extended_only_check}),
@@ -192,15 +199,16 @@ CREATE TABLE IF NOT EXISTS {name} (
 def _crosswalk_ddl(name: str) -> str:
     return f"""
 -- Category crosswalk: one harmonised category per source column (2015+ detail).
--- core_category is the same name when it is one of the seven that exist in every
--- era (the 2001-2022 series), else NULL. The CHECK makes that a rule, not a habit.
+-- core_category is the 2001-2022 series the column is counted in: the same name when the
+-- category is one of the seven that exist in every era; for a POCSO Act column, the IPC head
+-- of the same act when a reviewer has typed it; else NULL. The CHECK makes that a rule, not a habit.
 -- 'excluded' = a column that must not be counted: a part of a total listed beside it,
 -- a grand total, or a head that is not a crime against women.
 CREATE TABLE IF NOT EXISTS {name} (
     era           TEXT NOT NULL REFERENCES eras(era),
     source_column TEXT NOT NULL,
     category      TEXT NOT NULL CHECK (category IN {_crosswalk_category_check}),
-    core_category TEXT CHECK (core_category IS NULL OR (core_category = category AND core_category IN {_category_check})),
+    core_category TEXT CHECK (core_category IS NULL OR (core_category IN {_category_check} AND ({_core_rule}))),
     reason        TEXT NOT NULL,
     proposed_by   TEXT NOT NULL,                   -- 'llm:<model>' | 'human' | 'definition'
     verified      INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
@@ -410,7 +418,22 @@ def _migrate_7_to_8(conn: sqlite3.Connection) -> None:
     conn.executescript(_panel_rebased_ddl("panel_rebased") + "\nUPDATE meta SET value = '8' WHERE key = 'schema_version';")
 
 
-MIGRATIONS = {5: _migrate_5_to_6, 6: _migrate_6_to_7, 7: _migrate_7_to_8}
+def _migrate_8_to_9(conn: sqlite3.Connection) -> None:
+    """v8 -> v9: the crosswalk's core_category may name the IPC head a POCSO Act column is counted under
+    (schemas.SERIES_FOLDS). A CHECK cannot be changed in place, so the table is rebuilt with its rows: the same
+    recipe as v5 -> v6."""
+    columns = "era, source_column, category, core_category, reason, proposed_by, verified"
+    conn.executescript("\n".join([
+        "PRAGMA foreign_keys = OFF;", "BEGIN;", _crosswalk_ddl("crosswalk_new"),
+        f"INSERT INTO crosswalk_new ({columns}) SELECT {columns} FROM crosswalk;",
+        "DROP TABLE crosswalk;", "ALTER TABLE crosswalk_new RENAME TO crosswalk;",
+        "UPDATE meta SET value = '9' WHERE key = 'schema_version';", "COMMIT;", "PRAGMA foreign_keys = ON;"]))
+    dangling = conn.execute("PRAGMA foreign_key_check").fetchall()
+    if dangling:
+        raise RuntimeError(f"migration v8->v9 left {len(dangling)} dangling foreign key(s): {[tuple(d) for d in dangling[:5]]}")
+
+
+MIGRATIONS = {5: _migrate_5_to_6, 6: _migrate_6_to_7, 7: _migrate_7_to_8, 8: _migrate_8_to_9}
 
 
 def db_path(path: str | os.PathLike | None = None) -> Path:

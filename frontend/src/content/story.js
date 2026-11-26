@@ -12,7 +12,7 @@ export const RESULTS = [
 ];
 
 export const STEPS = [
-  { title: "Extract", text: "Four NCRB file formats (2001–2014, 2015, 2016, 2017–2022) are read into one table. A reviewed crosswalk maps each era's columns onto the seven offence categories that exist in all of them." },
+  { title: "Extract", text: "Four NCRB file formats (2001–2014, 2015, 2016, 2017–2022) are read into one table. A reviewed crosswalk maps each era's columns onto the seven offence categories that exist in all of them. From 2017, sexual offences against girls registered under the child-protection law (POCSO) are counted under rape, assault and insult, where the same acts were registered before that law." },
   { title: "Resolve", text: "Rules, fuzzy matching and the old district map place most old place names. Gemini places the rest inside guards: an allowed-list check, one repair call, and a confidence threshold above which no person needs to check." },
   { title: "Re-base", text: "Every split and rename is recorded as reviewable data. A new district's past is estimated from its share of its parent's crimes and marked as estimated, so all 22 years sit on today's map and no total changes." },
   { title: "Serve", text: "A batch job writes every district's numbers and summary. FastAPI serves them to programs; this site loads a static copy of the same answers, so it opens at once." },
@@ -46,5 +46,6 @@ export const LIMITS = [
   "These are crimes reported to the police: a rise can mean more reporting as well as more crime.",
   "A district created after 2001 has estimated numbers for the years before it existed; every chart marks them.",
   "In 2013 the law widened what counts as rape and sexual harassment, so part of the rise after it is a change in what is counted.",
+  "The district files list cases registered under the child-protection law (POCSO) only from 2017, so 2013 to 2016 leave some of them out and the count steps up in 2017.",
   "The watch list is experimental: in tests, about one flag in four was right.",
 ];

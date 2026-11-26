@@ -47,7 +47,7 @@ REGISTRY = ROOT / "data" / "registry.json"
 LGD = ROOT / "data" / "lgd_districts.csv"
 WATCH_SHARE = 0.10
 # The comparisons each district gets: name -> (first year, None for the data's first; the bounds between the map's
-# colour bands). "long" spans all 22 years, in which India's total rose 171%, so its bands are wider. "recent" starts in
+# colour bands). "long" spans all 22 years, in which India's total rose 218%, so its bands are wider. "recent" starts in
 # 2017, when NCRB's district file began to carry today's district codes: almost every district has numbers as filed in
 # every year since, and the window starts after the 2013 change in the law.
 WINDOWS = {"long": (None, (-0.10, 0.50, 1.50, 3.00)), "recent": (2017, (-0.10, 0.10, 0.50))}

@@ -140,6 +140,14 @@ def test_crosswalk_core_is_a_rule_not_a_habit(conn):
     with pytest.raises(sqlite3.IntegrityError):                       # unknown category
         conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by) "
                      "VALUES ('2016', 'c', 'murder', NULL, 'r', 'human')")
+    # the one fold: a POCSO Act column counted under the IPC head of the same act, and nothing else
+    conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by) "
+                 "VALUES ('2017_plus', 'child_rape', 'pocso_act', 'rape', 'r', 'human')")
+    conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by) "
+                 "VALUES ('2017_plus', 'offences_of_pocso_act', 'pocso_act', NULL, 'r', 'human')")
+    with pytest.raises(sqlite3.IntegrityError):                       # not a head the Act's offences were filed under
+        conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by) "
+                     "VALUES ('2017_plus', 'd', 'pocso_act', 'dowry_deaths', 'r', 'human')")
 
 
 def test_a_v6_store_is_migrated_to_the_eras_table_keeping_its_rows(tmp_path):
@@ -161,8 +169,8 @@ def test_a_v6_store_is_migrated_to_the_eras_table_keeping_its_rows(tmp_path):
     old.commit()
     old.close()
 
-    conn = connect(path)                                                         # migrates 6 -> 7 -> 8 on open
-    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "8"
+    conn = connect(path)                                                         # migrates 6 -> 7 -> 8 -> 9 on open
+    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "9"
     assert [r[0] for r in conn.execute("SELECT era FROM eras ORDER BY first_year")] == ["2001_2014", "2015", "2016", "2017_plus"]
     assert "REFERENCES eras(era)" in conn.execute("SELECT sql FROM sqlite_master WHERE name = 'records'").fetchone()[0]
     assert tuple(conn.execute("SELECT era, total FROM records").fetchone()) == ("2016", len(COUNTS))
@@ -173,6 +181,36 @@ def test_a_v6_store_is_migrated_to_the_eras_table_keeping_its_rows(tmp_path):
                  "VALUES ('2015', 'Rape_Gang Rape', 'excluded', 'part of Rape', 'human')")
     with pytest.raises(sqlite3.IntegrityError):                                  # an era nobody declared
         conn.execute("INSERT INTO raw_rows (era, source_file, source_row, payload_json) VALUES ('bogus', 'x', 1, '{}')")
+    conn.close()
+
+
+def test_a_v8_store_lets_a_pocso_column_join_a_core_series_once_migrated(tmp_path):
+    from agents.store import _seed_eras_sql
+    path = tmp_path / "v8.db"
+    old = sqlite3.connect(path)
+    old.executescript(DDL)
+    old.executescript("""DROP TABLE crosswalk;
+CREATE TABLE crosswalk (era TEXT NOT NULL REFERENCES eras(era), source_column TEXT NOT NULL, category TEXT NOT NULL,
+    core_category TEXT CHECK (core_category IS NULL OR core_category = category), reason TEXT NOT NULL,
+    proposed_by TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (era, source_column));""")   # v8: core = category
+    old.execute(_seed_eras_sql())
+    old.execute("INSERT INTO meta (key, value) VALUES ('schema_version', '8')")
+    old.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by, verified) "
+                "VALUES ('2017_plus', 'rape_women_above_18', 'rape', 'rape', 'r', 'human', 1)")
+    with pytest.raises(sqlite3.IntegrityError):                                  # the old rule refuses the fold
+        old.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by, verified) "
+                    "VALUES ('2017_plus', 'child_rape', 'pocso_act', 'rape', 'r', 'human', 1)")
+    old.commit()
+    old.close()
+
+    conn = connect(path)                                                         # migrates 8 -> 9 on open
+    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "9"
+    assert conn.execute("SELECT COUNT(*) FROM crosswalk").fetchone()[0] == 1 and conn.execute("PRAGMA foreign_key_check").fetchall() == []
+    conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by, verified) "
+                 "VALUES ('2017_plus', 'child_rape', 'pocso_act', 'rape', 'r', 'human', 1)")
+    with pytest.raises(sqlite3.IntegrityError):                                  # still a rule: no other category may be folded
+        conn.execute("INSERT INTO crosswalk (era, source_column, category, core_category, reason, proposed_by, verified) "
+                     "VALUES ('2017_plus', 'acid_attack', 'acid_attack', 'rape', 'r', 'human', 1)")
     conn.close()
 
 
@@ -189,8 +227,8 @@ def test_a_v7_store_gains_the_rebased_panel_on_open(tmp_path):
     old.close()
     assert "panel_rebased" not in {r[0] for r in sqlite3.connect(path).execute("SELECT name FROM sqlite_master")}
 
-    conn = connect(path)                                                         # migrates 7 -> 8 on open
-    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "8"
+    conn = connect(path)                                                         # migrates 7 -> 8 -> 9 on open
+    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "9"
     assert conn.execute("SELECT COUNT(*) FROM districts").fetchone()[0] == 1 and conn.execute("PRAGMA foreign_key_check").fetchall() == []
     counts = ", ".join(COUNTS)
     conn.execute(f"INSERT INTO panel_rebased (unit_id, state_code, district_code, year, {counts}, total, is_estimated, share, "
@@ -232,7 +270,7 @@ def test_a_v5_store_is_migrated_in_place_with_its_cache_mappings_and_edges(tmp_p
     old.close()
 
     conn = connect(path)                                                         # migrates 5 -> 6 on open
-    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "8"
+    assert conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "9"
     assert "in_files" in {r[1] for r in conn.execute("PRAGMA table_info(districts)")}
     assert tuple(conn.execute("SELECT district_code, in_files FROM districts").fetchone()) == (502, 1)
     assert conn.execute("SELECT district_code FROM unit_map WHERE unit = 'anantapur'").fetchone()[0] == 502

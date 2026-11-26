@@ -61,7 +61,9 @@ flowchart LR
 ```
 
 1. **Extract**: four NCRB formats are read into one schema; a reviewed crosswalk maps each era's columns onto seven
-   offence categories.
+   offence categories. From 2017, sexual offences against girls registered under the child-protection law (POCSO) are
+   counted under rape, assault and insult, where the same acts were registered before that law
+   ([why](data/SOURCES.md#known-gaps-and-caveats-stated-up-front-on-purpose)).
 2. **Resolve**: cheap, certain methods go first (known spellings, police circles, fuzzy matching, the old district
    map); Gemini answers only what is left, inside guards.
 3. **Re-base**: every district split is recorded, and each new district's past is estimated from its share of its
@@ -170,6 +172,9 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 - The size of next year's change cannot be forecast from this data, so the app shows no forecast percentage.
 - The watch list works best for smaller districts and is no better than guessing for the largest.
 - Counts are crimes reported to the police; a rise can mean more reporting as well as more crime.
+- NCRB's district files list cases registered under the child-protection law (POCSO) only from 2017. The years 2013 to
+  2016 leave out the cases registered under that law alone, so the count steps up in 2017 (rape: +28% in that one year).
+  2001 against 2022 and 2017 against 2022 are like for like; a change across 2016 to 2017 is not.
 - A nationwide shock such as the 2020 lockdown cannot be foreseen from any district's history.
 
 ## Reports
@@ -209,7 +214,7 @@ evals/           answer keys, metrics, reports, the CI gate, the live check, the
 ml/              the unit panel, the model comparison, batch scoring
 backend/         the FastAPI service
 frontend/        the React app
-tests/           222 pipeline tests (the API's tests are in backend/tests)
+tests/           225 pipeline tests (the API's tests are in backend/tests)
 ```
 
 ## Author

@@ -9,6 +9,9 @@ const COLUMNS = {
   district_code: "The district's LGD code: one code per district on today's map",
   district: "The district's name",
   year: "The year NCRB counted the cases for",
+  rape: "Cases registered: Rape. From 2017 this includes rape of girls registered under the child-protection law (the POCSO Act)",
+  assault_on_women: "Cases registered: Assault on women (outraging modesty). From 2017 this includes sexual assault of girls registered under the POCSO Act",
+  insult_to_modesty: "Cases registered: Insult to the modesty of women. From 2017 this includes sexual harassment of girls registered under the POCSO Act",
   total: "The sum of the seven offence columns",
   how_counted: "filed: as NCRB published it. adjusted: the filed number minus the part that is today another district. estimated: a share of the district it was part of then, by its share of that district's crimes",
 };
@@ -90,7 +93,11 @@ export default function Data() {
         <Section title="How the years were made comparable">
           <ul className="list-disc pl-5 space-y-2 text-slate-700">
             <li>NCRB's files come in four formats with different offence lists; a reviewed crosswalk maps all of them onto the seven
-              categories that exist in every year, so the total measures the same thing in 2001 and in 2022.</li>
+              categories that exist in every year.</li>
+            <li>From 2017 the files list rape, sexual assault and sexual harassment of girls registered under the child-protection
+              law (the POCSO Act, 2012) in columns of their own. Before that law the same acts were registered as rape, assault
+              and insult, so they are counted there. Without them the count would lose more of these cases every year, as the
+              police moved them to the new law; with them, 2001 and 2022 measure the same thing.</li>
             <li>Old place names ("Cuddapah", "ST.RAVIDASNAGAR", "GUNTAKAL RLY.") were matched to today's districts by rules,
               fuzzy matching and a language model with guards and human review: 98.5% of 989 old names placed, measured
               against an answer key.</li>
@@ -105,6 +112,9 @@ export default function Data() {
             <li>They are counts, not rates: a large district has more cases because it has more people.</li>
             <li>In 2013 the law widened what counts as rape and sexual harassment, so part of the rise after 2013 is a change in
               what is counted.</li>
+            <li>NCRB's district files list the cases registered under the POCSO Act only from 2017. The years from 2013 to 2016
+              leave out the cases that were registered under that law alone, so the count steps up in 2017 (across India, rape
+              rose 28% in that one year). Compare 2001 with 2022, or 2017 with 2022; read a rise between 2016 and 2017 with care.</li>
             <li>Estimated years are estimates. For comparisons, prefer years marked "filed": from 2017 almost every district
               has them.</li>
             <li>2015 comes from NCRB's own workbook; it adds up to slightly less than NCRB's national figures, because the

@@ -5,7 +5,7 @@ import pytest
 from agents import store
 from agents.llm_client import LLMResult
 from data_ingestion.crosswalk import (ERA_A_DEFINITIONS, ColumnMapping, CrosswalkProposal, apply, continuity, propose,
-                                      read_rows, verified_mapping, write_rows)
+                                      read_rows, verified_core, verified_mapping, write_rows)
 
 
 class FakeClient:
@@ -104,6 +104,35 @@ def test_apply_rejects_an_unknown_category_and_a_stale_core_is_recomputed(conn, 
     assert read_rows(path)[("2016", "acid_attack")]["core_category"] == ""          # fixed on write
     apply(conn, csv_path=path)
     assert conn.execute("SELECT core_category FROM crosswalk WHERE source_column = 'acid_attack'").fetchone()[0] is None
+
+
+def test_a_pocso_column_may_be_typed_into_the_core_series_of_the_same_act(conn, tmp_path):
+    path = tmp_path / "cw.csv"
+    fold = row("2017_plus", "child_rape", "pocso_act")
+    fold["core_category"] = "rape"                       # the reviewer's decision: counted with rape in the 2001-22 series
+    wrong = row("2017_plus", "use_of_child_for_pornography", "pocso_act")
+    wrong["core_category"] = "dowry_deaths"              # not a head the Act's offences were ever filed under
+    write_rows(path, {("2017_plus", "rape_women_above_18"): row("2017_plus", "rape_women_above_18", "rape"),
+                      ("2017_plus", "child_rape"): fold,
+                      ("2017_plus", "offences_of_pocso_act"): row("2017_plus", "offences_of_pocso_act", "pocso_act"),
+                      ("2017_plus", "use_of_child_for_pornography"): wrong}, {})
+    rows = read_rows(path)
+    assert (rows[("2017_plus", "child_rape")]["category"], rows[("2017_plus", "child_rape")]["core_category"]) == ("pocso_act", "rape")
+    assert rows[("2017_plus", "use_of_child_for_pornography")]["core_category"] == ""        # dropped on write
+    apply(conn, csv_path=path)
+    assert verified_core(conn, "2017_plus") == {"rape_women_above_18": "rape", "child_rape": "rape"}
+    assert verified_mapping(conn, "2017_plus")["child_rape"] == "pocso_act"                  # NCRB's head is unchanged
+
+
+def test_a_folded_column_is_counted_once_in_its_core_series():
+    from agents.loaders import _fold_counts
+    cells = pd.Series({"rape_women_above_18": 3.0, "child_rape": 2.0, "offences_of_pocso_act": 1.0})
+    mapping = {"rape_women_above_18": "rape", "child_rape": "pocso_act", "offences_of_pocso_act": "pocso_act"}
+    series = {"rape_women_above_18": "rape", "child_rape": "rape"}
+    not_reported = pd.DataFrame(False, index=[2017], columns=list(mapping))
+    core, extended, violations, skipped = _fold_counts(cells, mapping, series, not_reported, 2017)
+    assert core["rape"] == 5 and sum(core.values()) == 5              # in rape, and nowhere else among the seven
+    assert extended == {"pocso_act": 1} and violations == [] and skipped == 0   # not counted a second time under POCSO
 
 
 def test_continuity_reports_the_boundary_jump_with_and_without_a_column():

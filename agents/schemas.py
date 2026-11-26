@@ -53,6 +53,14 @@ EXTENDED_CATEGORIES: tuple[str, ...] = CORE_CATEGORIES + (
     "cyber_crimes",                 # IT Act and other women-centric cyber crimes (2017+)
 )
 
+# The one case where a column counts in a core series without carrying the core category: a POCSO Act column whose
+# offence is the same act as an IPC head on a girl child (penetrative sexual assault = rape, IPC 376; sexual assault =
+# IPC 354; sexual harassment = IPC 509). Until the Act (2012) those cases were filed under the IPC section and were in
+# the 2001 series; from 2017 the police file more of them under POCSO alone each year, so a series of IPC heads only
+# would lose them. The category stays ``pocso_act`` (it is NCRB's head, and the head still reconciles with NCRB's
+# published figure); which core series a column joins is a reviewer's decision, typed in the crosswalk's core_category.
+SERIES_FOLDS: dict[str, tuple[str, ...]] = {"pocso_act": ("rape", "assault_on_women", "insult_to_modesty")}
+
 
 class CrimeRecord(BaseModel):
     """One reporting unit, one year, the seven core categories.

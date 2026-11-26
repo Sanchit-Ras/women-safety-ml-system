@@ -101,11 +101,11 @@ def build_districts(conn, unit_map_csv: Path = resolver.CSV_PATH) -> pd.DataFram
     return df.sort_values(["era", "state", "unit"]).reset_index(drop=True)
 
 
-def _breakdown(row, mapping: dict[str, str]) -> str:
+def _breakdown(row, series: dict[str, str]) -> str:
+    """The source cells behind each of the seven counts; ``series`` is source column -> the core series it counts in."""
     parts: dict[str, list[str]] = {c: [] for c in CORE_CATEGORIES}
-    for col, cat in mapping.items():
-        core = crosswalk.core_of(cat)
-        if core and not pd.isna(row[col]):
+    for col, core in series.items():
+        if not pd.isna(row[col]):
             parts[core].append(f"{col}={int(row[col])}")
     return " | ".join(f"{c}: {' + '.join(p) if p else 'none'}" for c, p in parts.items())
 
@@ -120,6 +120,7 @@ def build_records(conn, sample: dict[str, int] = SAMPLE, seed: int = SEED) -> pd
         picked = recs.sample(n=min(n, len(recs)), random_state=seed)
         frame = loaders.raw_frame(conn, era)
         mapping = crosswalk.verified_mapping(conn, era)
+        series = crosswalk.verified_core(conn, era)                       # source column -> the core series it counts in
         for col in mapping:
             frame[col] = pd.to_numeric(frame[col], errors="coerce")
         if era != "2001_2014":                                            # the loaders apply the verified column fixes here too
@@ -131,7 +132,7 @@ def build_records(conn, sample: dict[str, int] = SAMPLE, seed: int = SEED) -> pd
             out.append({"era": era, "source_file": rec.source_file if hasattr(rec, "source_file") else "", "source_row": "",
                         "year": rec.year, "state": rec.state, "unit": rec.district, "circle": rec.registration_circle or "",
                         "district_code": rec.district_code, **{c: getattr(rec, c) for c in CORE_CATEGORIES},
-                        "breakdown": _breakdown(raw, mapping), "verified": "", "checked_by": "", "reviewer_note": ""})
+                        "breakdown": _breakdown(raw, series), "verified": "", "checked_by": "", "reviewer_note": ""})
             out[-1]["source_file"], out[-1]["source_row"] = raw["source_file"], int(raw["source_row"])
     df = pd.DataFrame(out, columns=RECORD_COLUMNS)
     df["district_code"] = df["district_code"].astype("Int64")

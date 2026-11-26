@@ -2,6 +2,7 @@ const W = 420;
 const H = 200;
 const PAD = { right: 10, top: 28, bottom: 26 };
 const LAW = 2013; // the Criminal Law (Amendment) Act, 2013 widened what counts as rape and sexual harassment
+const LISTED = 2017; // the first year NCRB's district files list cases registered under the POCSO Act (counted with rape, assault, insult)
 
 // series: [year, total, kind]; kind 0 = as filed, 1 = adjusted (filed minus a later district's part), 2 = estimated.
 // compared: [from, to], the years the summary compares, shaded.
@@ -15,6 +16,7 @@ export default function Sparkline({ series, compared }) {
   const yv = (v) => H - pad.bottom - (v / max) * (H - pad.top - pad.bottom);
   const line = series.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${yv(p[1]).toFixed(1)}`).join(" ");
   const showLaw = years[0] < LAW && years.at(-1) > LAW;
+  const showListed = years[0] < LISTED && years.at(-1) >= LISTED;
   const ticks = years.filter((y) => y % 5 === 0 && y - years[0] >= 3 && years.at(-1) - y >= 3);
 
   return (
@@ -54,6 +56,12 @@ export default function Sparkline({ series, compared }) {
         <p className="text-xs text-slate-500 mt-2">
           In 2013, after the Delhi gang-rape case, the law widened what counts as rape and sexual harassment, so part of the
           rise after 2013 is a change in what is counted.
+        </p>
+      )}
+      {showListed && (
+        <p className="text-xs text-slate-500 mt-1">
+          From {LISTED} the count includes sexual offences against girls registered under the child-protection law (POCSO), which
+          the district files did not list before, so part of a rise between {LISTED - 1} and {LISTED} is a change in what is listed.
         </p>
       )}
     </div>

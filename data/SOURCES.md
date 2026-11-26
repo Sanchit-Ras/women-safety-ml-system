@@ -26,9 +26,25 @@ files, not to create them.
   113,403; assault and insult exact): NCRB's district tables leave out a few state-level reporting
   units. Within the fidelity tolerance for every core head.
 - **Three schemas.** The category set changed in 2016 and again in 2017. A verified crosswalk
-  maps every era down to the seven categories that exist in all three, so a 22-year time series
-  measures the same quantity in every year. Finer-grained columns are preserved but excluded
-  from the modelled total.
+  maps every era down to the seven categories that exist in all three. Finer-grained columns are
+  preserved but excluded from the modelled total, with one reviewed exception (next point).
+- **Child victims and the POCSO Act (decision of 2026-11-26).** Until the Protection of Children
+  from Sexual Offences Act (in force November 2012), rape, sexual assault and sexual harassment
+  of a girl were registered under IPC 376, 354 and 509, so they are inside the 2001 numbers. The
+  2017–2022 file has two places for such a case: the "below 18" column of the IPC head, or one
+  of three POCSO heads for girl victims (`child_rape`, `sexual_assault_of_children`,
+  `child_sexual_harassment`). Each year the police register more of these cases under POCSO
+  alone: the three IPC "below 18" columns fall from 18,640 cases in 2017 to 3,431 in 2022 while
+  the three POCSO heads rise from 30,574 to 60,521. A series of IPC heads only would therefore
+  lose child victims year after year (it showed India +16.6% from 2017 to 2022; NCRB's own total
+  for all crimes against women rose 23.7%). The three POCSO heads are counted under rape, assault
+  and insult (`core_category` in `crosswalk.csv`); the series now shows +24.0% for 2017–2022 and
+  +217.8% for 2001–2022 (it was +171.5%). Their `category` stays `pocso_act`, so NCRB's own heads
+  still reconcile. **What this leaves:** the 2001–2014, 2015 and 2016 files have no POCSO columns,
+  so cases registered under POCSO alone from late 2012 to 2016 are in no file we have. Those years
+  are low by an amount the files cannot show, and the series steps up at 2017 (rape 2016→2017:
+  +28.2% with the POCSO head, −16.4% without; all seven: +6.8% with, −2.9% without). Comparing
+  2001 with 2022, or 2017 with 2022, is like for like; a change across 2016→2017 is not.
 - **Unit of analysis.** NCRB counts by *police reporting unit* (`registration_circles` in Eras B/C;
   the `DISTRICT` column in Era A, which also contains entries like `guntakal rly.` and `grp`).
   The GeoJSON is administrative districts. Units must be aggregated to districts before joining.
