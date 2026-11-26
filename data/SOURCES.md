@@ -26,8 +26,7 @@ files, not to create them.
   113,403; assault and insult exact). The workbook has no row for Gaya (Bihar), and the shortfall has
   Gaya's shape: 202 kidnappings and 147 cruelty cases, no assault or insult (Gaya filed 174 and 198
   in 2014, 249 and 201 in 2016, and 0 and 2 assault or insult cases in those years). The missing row is the
-  likely cause; an earlier version of this note blamed "a few state-level reporting units" without
-  evidence. Within the fidelity tolerance for every core head.
+  likely cause. Within the fidelity tolerance for every core head.
 - **Years the files give reason to doubt (`panel_flags.csv`, rebuilt on every build).** Three rules,
   none of which changes a count. (1) A police unit's count for one offence is more than ten times, or
   less than a tenth of, that unit's usual over its other years: 413 such counts (Bareilly's cruelty
@@ -63,7 +62,7 @@ files, not to create them.
 - **Unit of analysis.** NCRB counts by *police reporting unit* (`registration_circles` in Eras B/C;
   the `DISTRICT` column in Era A, which also contains entries like `guntakal rly.` and `grp`).
   The GeoJSON is administrative districts. Units must be aggregated to districts before joining.
-- **Police units filed under the wrong district (corrections of 2026-11-26).** Each is a row of
+- **Police units filed under the wrong district.** Each is a row of
   `unit_map.csv` with its evidence. Outer North (Delhi, from 2019) was filed under New Delhi's
   code: its cases came from North West's units, which fell by 924 when it first filed 800. Kanpur
   Outer (2021) was filed under Kanpur Dehat: it is the rural police of Kanpur Nagar. The Navi Mumbai

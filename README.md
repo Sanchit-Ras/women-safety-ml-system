@@ -17,17 +17,20 @@ ships a live site that answers one question for any district: *how has it change
 India?*
 
 - **22 years, every district, one map**: all 783 districts on today's map, each year's reported crimes against women
-  from 2001 to 2022, a plain summary per district (its change over the 22 years and since 2017, each beside its state's
-  and India's over the same years; its rank in its state; its most common offence), and the whole table as a
-  **16,606-row CSV download and an API** for journalists, researchers and NGOs who need comparable numbers.
-- **LLM data pipeline** (Python, Gemini, structured outputs, prompt engineering): matched **98.5%** of 989 messy
-  historical place names to today's districts, against **56.6%** for rule-based name matching, with **0 hallucinated**
+  in seven offence categories from 2001 to 2022, a plain summary per district (its change over the 22 years and since
+  2017, each beside its state's and India's over the same years; its rank in its state; its most common offence), and
+  the whole table as a **16,584-row CSV download and an API** for journalists, researchers and NGOs who need comparable
+  numbers.
+- **LLM data pipeline** (Python, Gemini, structured outputs, prompt engineering): placed **98.4%** of 989 messy
+  historical place names on today's districts, against **56.6%** for rule-based name matching, with **0 hallucinated**
   district codes in 76 model answers.
 - **LLM evaluation (evals) harness**: gold datasets, precision with confidence intervals, calibration, hallucination
-  detection, cost and latency tracking. A measured confidence threshold for **human-in-the-loop** review cut manual
-  checks by **66%** (124 → 42 names) at a measured cost of 2 errors.
+  detection, cost and latency tracking. A measured confidence threshold for **human-in-the-loop** review would cut
+  manual checks by **67%** (124 → 41 names, replayed on names a person had already checked) at a measured cost of
+  2 errors.
 - **Data engineering**: 4 file formats and 17,140 records unified into one schema; 22 years re-based onto today's
-  **755 districts**; the whole dataset rebuilt from source and verified on every push.
+  **754 districts**; NCRB police units filed under the wrong district detected and moved; the whole dataset rebuilt from
+  source and verified on every push.
 - **CI/CD and LLMOps**: GitHub Actions with an **eval regression gate**, a Docker build and a frontend build on every
   push; **versioned prompts**; a **FastAPI + React (d3.js)** app with batch inference, live on Render and Vercel.
 - **Measured, not assumed**: rebuilt the LLM step in **LangGraph / LangChain** and compared it on the same evals
@@ -52,7 +55,7 @@ flowchart LR
   A["NCRB files<br/>4 formats, 2001–2022"] --> B["Extract and<br/>harmonise"]
   B --> C["Place-name resolver<br/>rules → fuzzy → map → Gemini"]
   C --> D["District history<br/>and re-basing"]
-  D --> E["22-year panel<br/>755 districts"]
+  D --> E["22-year panel<br/>754 districts"]
   E --> F["District summaries, CSV,<br/>model comparison, watch list"]
   F --> G["FastAPI"] --> H["React app<br/>(static copy of the API)"]
   X["Evals: answer keys, reports,<br/>a gate on every push"] -.-> C
@@ -67,7 +70,8 @@ flowchart LR
 2. **Resolve**: cheap, certain methods go first (known spellings, police circles, fuzzy matching, the old district
    map); Gemini answers only what is left, inside guards.
 3. **Re-base**: every district split is recorded, and each new district's past is estimated from its share of its
-   parent, so all 22 years sit on today's map and national totals never change.
+   parent, so all 22 years sit on today's map and national totals never change. Police units that NCRB files under the
+   wrong district are moved to theirs, and a comparison never spans a year in which a district's police units changed.
 4. **Summarise, predict and serve**: each district's change over the 22 years and since 2017 is computed beside its
    state's and India's over the same years; 11 forecasting methods are compared fairly and the winner is batch-scored into an experimental
    2023 watch list; the API serves it all, and the site and the CSV download carry the same numbers.
@@ -76,14 +80,15 @@ flowchart LR
 
 | What | Result | Evidence |
 |---|---|---|
-| Districts anyone can look up and compare | **783** on today's map; a **16,606-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
-| Old place names matched to today's districts | **98.5%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-10-18.md) |
-| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-10-18.md) |
-| Names a person must check | **124 → 42** (−66%), 2 errors let through | [eval report](evals/reports/2026-10-18.md) |
+| Districts anyone can look up and compare | **783** on today's map; **576** compared over all 22 years and **678** since 2017; a **16,584-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
+| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-26.md) |
+| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-26.md) |
+| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-26.md) |
+| Names a person must check, replayed on reviewed names | **124 → 41** (−67%), 2 errors let through | [eval report](evals/reports/2026-11-26.md) |
 | Records re-read from the source files | **100 of 100** match (700 of 700 counts) | [records gold set](evals/gold/records.csv) |
-| Records placed on a district | **99.6%** of 17,140 | [eval report](evals/reports/2026-10-18.md) |
-| Watch list: fastest-growing districts, compared with similar-sized ones | **25%** right vs 10% by guessing (**2.5×**) | [model comparison](ml/reports/2026-10-31_bakeoff.md) |
-| Size of next year's change | not forecastable: no method beat "no change" | [model comparison](ml/reports/2026-10-31_bakeoff.md) |
+| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-26.md) |
+| Watch list: fastest-growing districts, compared with similar-sized ones | **22.5%** right vs 10% by guessing; a one-line rule gets 21.7% | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
+| Size of next year's change | forecast only a little better than "no change" (off by 22.0 points vs 23.2), so not shown | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | LangGraph vs hand-built | same answers (92%); 14 vs 35 lines; +21 packages | [framework report](evals/reports/2026-11-01_frameworks.md) |
 | Checks on every push | 4 jobs; the eval gate alone runs 11 checks | [workflow](.github/workflows/evals.yml) |
 
@@ -105,8 +110,10 @@ prompts as versioned files in [prompts/](prompts/).
   they cannot drift ([evals/gold](evals/gold/)).
 - **Metrics**: precision per stage with Wilson intervals, a calibration curve (does "90% sure" mean right 90% of the
   time?), hallucination counts, escalation rate, tokens, cost and latency ([evals/metrics.py](evals/metrics.py)).
-- **A measured threshold**: above 0.90 confidence the model was right 49 times in 51; below it, 9 in 13. Answers above
-  the cut skip human review. Leave-one-out checks keep the estimate honest: 94% on names the threshold never saw.
+- **A measured threshold**: above 0.90 confidence the model was right 51 times in 52; below it, 11 in 14. Answers at or
+  above the cut may skip human review. A written rule for choosing a cut (the lowest with at least 20 answers, 95% of
+  them right) would accept every answer the model gives; the code uses the stricter 0.90, and the gate fails if the
+  code is ever looser than the rule.
 - **A regression gate in CI**: on every push, GitHub rebuilds the whole dataset from the committed files and fails if
   coverage, extraction, precision, the threshold or the prompt versions drift ([evals/gate.py](evals/gate.py)).
 - **A live check**: a manual job asks today's model about 20 answer-key names (19 of 20 matched on the last run).
@@ -122,20 +129,24 @@ reason to doubt (a count ten times its usual or a tenth of it, a missing row, a 
 listed with their evidence in [data/panel_flags.csv](data/panel_flags.csv); no count is changed, and the site works
 out no percentage from such a year ([agents/flags.py](agents/flags.py)).
 Code: [data_ingestion/](data_ingestion/), [agents/rebase.py](agents/rebase.py),
-report: [re-basing](data/reports/2026-10-18_rebasing.md).
+report: [re-basing](data/reports/2026-11-26_rebasing.md).
 
 ### Honest ML: what the data can and cannot predict
 
-- **Leakage found and removed.** The original model reported R² 0.88 by scaling each district with its own future years
-  and splitting by district. Trained only on the past and tested on the next year, it scored 0.06
+- **Leakage found and removed.** The original model reported R² 0.88: its column filter also picked the year-on-year
+  difference columns, so in 52.6% of its windows the label was the difference of two of its inputs
+  ([ml/diagnose_leak.py](ml/diagnose_leak.py)). Trained only on the past and tested on the next year, it scored 0.06
   ([baseline report](ml/reports/2026-09-13_era_a_baseline.md)).
 - **A fair model comparison.** 11 methods (baselines, credibility shrinkage, ridge, XGBoost, Poisson, reconciled and
   stacked forecasts), each year 2016–2022 forecast only from earlier years, settings chosen on 2016–2018 alone, wins
-  counted only when a paired bootstrap clears the best baseline. No method forecasts *how much* crime will change
-  better than "no change".
-- **A hidden bias fixed.** Ranking districts by percentage growth mostly picked tiny districts (1 case to 3 is +200%).
-  The watch list now compares each district only with similar-sized ones (6 size groups, chosen on earlier years):
-  25% of flagged districts really were the fastest-growing, against 14% by size alone and 10% by guessing.
+  counted only when a paired bootstrap clears the best baseline. *How much* crime will change can be forecast only a
+  little better than "no change": the rule's choice is off by 22.0 percentage points on average, against 23.2.
+- **A hidden bias fixed, and a one-line rule faced.** Ranking districts by percentage growth mostly picked tiny
+  districts (1 case to 3 is +200%). The watch list now ranks only districts with 30 cases or more, compares each with
+  similar-sized ones, and takes its method from one open contest on 2016–2018 that includes a one-line rule ("fell the
+  most last year"). The rule's pick, a Poisson model in 6 size groups, was right 22.5% of the time on 2019–2022,
+  against 21.7% for the one-line rule, 12.5% by size alone and 10% by guessing; two thirds of the districts it flags
+  had just fallen.
 
 ### LangGraph vs a hand-built loop, measured
 
@@ -172,7 +183,10 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 ## Limitations
 
 - The app shows counts, not rates: without population figures it cannot say where crime is *highest* per person.
-- The size of next year's change cannot be forecast from this data, so the app shows no forecast percentage.
+- The size of next year's change can be forecast only a little better than "no change", so the app shows no forecast
+  percentage.
+- NCRB counts by police unit, and police units do not always match districts: where a unit covers two districts, the
+  two are compared only together.
 - The watch list works best for smaller districts and is no better than guessing for the largest.
 - Counts are crimes reported to the police; a rise can mean more reporting as well as more crime.
 - NCRB's district files list cases registered under the child-protection law (POCSO) only from 2017. The years 2013 to
@@ -184,11 +198,12 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 
 | Report | What it shows |
 |---|---|
-| [evals/reports/2026-10-18.md](evals/reports/2026-10-18.md) | coverage, extraction, precision, calibration, the threshold, hallucination, cost |
-| [ml/reports/2026-10-31_bakeoff.md](ml/reports/2026-10-31_bakeoff.md) | the 11-method model comparison and the size-fair watch list |
+| [evals/reports/2026-11-26.md](evals/reports/2026-11-26.md) | coverage, extraction, precision, calibration, the threshold, hallucination, cost |
+| [ml/reports/2026-11-26_bakeoff.md](ml/reports/2026-11-26_bakeoff.md) | the 11-method model comparison and the watch list's contest |
 | [evals/reports/2026-11-01_frameworks.md](evals/reports/2026-11-01_frameworks.md) | hand-built vs LangGraph vs LangChain, live |
 | [ml/reports/2026-09-13_era_a_baseline.md](ml/reports/2026-09-13_era_a_baseline.md) | the leakage-free baseline |
-| [data/reports/2026-10-18_rebasing.md](data/reports/2026-10-18_rebasing.md) | re-basing 22 years onto today's districts |
+| [data/reports/2026-11-26_rebasing.md](data/reports/2026-11-26_rebasing.md) | re-basing 22 years onto today's districts |
+| [data/panel_flags.csv](data/panel_flags.csv) | the years NCRB's files give reason to doubt, and the police-unit changes, with their evidence |
 
 ## Run it yourself
 
@@ -217,7 +232,7 @@ evals/           answer keys, metrics, reports, the CI gate, the live check, the
 ml/              the unit panel, the model comparison, batch scoring
 backend/         the FastAPI service
 frontend/        the React app
-tests/           234 pipeline tests (the API's tests are in backend/tests)
+tests/           248 pipeline tests (the API's tests are in backend/tests)
 ```
 
 ## Author

@@ -21,7 +21,7 @@ export const STEPS = [
 export const STORIES = [
   {
     title: "The model is trusted only where it earned it",
-    text: "Gemini's confidence was compared with how often it was actually right: above 0.90 it was right 51 times in 52. Replayed on the names a person had already checked, a threshold there would cut the names to check from 124 to 41, and the 2 errors it would let through are written down. An audit later found 8 answer-key rows recording a different proposal from the one that was reviewed; the numbers here are the corrected ones.",
+    text: "Gemini's confidence was compared with how often it was actually right: above 0.90 it was right 51 times in 52. Replayed on the names a person had already checked, a threshold there would cut the names to check from 124 to 41, and the 2 errors it would let through are written down.",
     link: EVAL,
   },
   {

@@ -49,6 +49,7 @@ APP_DATA = ROOT / "backend" / "artifacts" / "app_data.json"
 MAP_OUT = ROOT / "frontend" / "public" / "districts.geojson"
 DATASET = ROOT / "frontend" / "public" / "data" / "district_crimes_against_women.csv"
 REGISTRY = ROOT / "data" / "registry.json"
+REFERENCE = ROOT / "data" / "reference" / "ncrb_published_national.csv"     # NCRB's own national figures
 LGD = ROOT / "data" / "lgd_districts.csv"
 WATCH_SHARE = 0.10
 # The comparisons each district gets: name -> (first year, None for the data's first; the bounds between the map's
@@ -524,6 +525,19 @@ def doubt_meta(flags: pd.DataFrame, plain: dict[int, dict], facts: dict[int, dic
             "changed": changed}
 
 
+def ncrb_total(path: Path = REFERENCE) -> dict | None:
+    """NCRB's own published total of all crimes against women for the latest year it gives: the site shows it beside the
+    seven-offence total, which counts fewer offences."""
+    if not Path(path).exists():
+        return None
+    ref = pd.read_csv(path)
+    tot = ref[ref["category"] == "total"].sort_values("year")
+    if tot.empty:
+        return None
+    last = tot.iloc[-1]
+    return {"year": int(last["year"]), "cases": int(last["cases"]), "source": str(last["source"])}
+
+
 def change_statement(point: str, mae: float, best: str, base_mae: float, ci: list[float] | None) -> str:
     """What the bake-off says about forecasting the size of next year's change, in words that follow its numbers."""
     names = {"zero": "assuming no change", "persistence": "repeating last year's change", "window_mean": "the recent average change",
@@ -627,6 +641,7 @@ def main() -> None:
     watch_year = int(scored["label_year"].iloc[0]) if len(scored) else years[1] + 1
     meta = {**model_card(report_path, report, facts, watch_year, years), **trends,
             "doubt": doubt_meta(flags, plain, district_facts, dist_names, state_names),
+            "ncrb_total": ncrb_total(),
             "dataset": {"path": f"/{DATASET.relative_to(ROOT / 'frontend' / 'public').as_posix()}", "rows": len(table),
                         "districts": int(table["district_code"].nunique()), "columns": list(table.columns)}}
     app = {"meta": meta,

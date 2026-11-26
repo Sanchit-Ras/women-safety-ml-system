@@ -51,6 +51,11 @@ function Overview({ snap, view, onSelect }) {
           {long.to_year})
         </p>
         <Sparkline series={series} compared={[recent.from_year, recent.to_year]} />
+        <p className="text-xs text-slate-500 mt-2">
+          Cases in the seven offence categories that exist in every year's files.
+          {m.ncrb_total && <> NCRB's own total for all crimes against women, which counts more offences, was{" "}
+          {num(m.ncrb_total.cases)} in {m.ncrb_total.year}.</>}
+        </p>
       </div>
       <p className="text-slate-700 border-t border-slate-100 pt-4">
         Recent change, {recent.from_year} to {recent.to_year}: <strong>{changeText(recent.india.change)}</strong> ({num(recent.india.from_total)} to{" "}
