@@ -272,6 +272,14 @@ def escalation(conn, unit_map_csv: Path = resolver.CSV_PATH, gold: pd.DataFrame 
             to_human = len(review) - sum(took)
             v.update({"accepted_by_cut": int(sum(took)), "wrong_accepted": int(wrong), "with_cut": to_human,
                       "rate_with_cut": to_human / len(own) if own else 0.0})
+    if out:                                       # every file together: the scope of the gold-set numbers beside it
+        eras = list(out.values())
+        units = sum(v["units"] for v in eras)
+        total = out["all"] = {"units": units, "needed_review": sum(v["needed_review"] for v in eras)}
+        total["rate"] = total["needed_review"] / units if units else 0.0
+        if gold is not None:
+            total.update({k: sum(v[k] for v in eras) for k in ("accepted_by_cut", "wrong_accepted", "with_cut")})
+            total["rate_with_cut"] = total["with_cut"] / units if units else 0.0
     flagged = conn.execute("SELECT COUNT(*) FROM records WHERE validation_status = 'escalated'").fetchone()[0]
     records = conn.execute("SELECT COUNT(*) FROM records").fetchone()[0]
     out["records"] = {"records": records, "flagged": flagged, "rate": flagged / records if records else 0.0}

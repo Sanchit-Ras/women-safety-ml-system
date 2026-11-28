@@ -384,8 +384,8 @@ def test_the_site_quotes_the_numbers_of_the_reports(app_data):
     src = root / "frontend" / "src"
     story = (src / "content" / "story.js").read_text(encoding="utf-8")
     pages = story + (src / "pages" / "About.jsx").read_text(encoding="utf-8") + (src / "pages" / "Data.jsx").read_text(encoding="utf-8")
-    r = json.loads((root / "evals" / "reports" / "2026-11-26.json").read_text(encoding="utf-8"))
-    nb, h, esc, cov = r["notebook_coverage"], r["hallucination"], r["escalation"]["2001_2014"], r["coverage"]["all"]
+    r = json.loads((root / "evals" / "reports" / "2026-11-28.json").read_text(encoding="utf-8"))
+    nb, h, esc, cov = r["notebook_coverage"], r["hallucination"], r["escalation"]["all"], r["coverage"]["all"]
     assert f"{nb['pipeline_share']:.1%} of {nb['units']:,}" in pages and f"{nb['share']:.1%}" in pages
     assert f"{h['resolver_codes_outside_candidates']} of {h['resolver_answers']}" in story
     assert f"{esc['needed_review']} → {esc['with_cut']}" in story and f"−{round(100 * (1 - esc['with_cut'] / esc['needed_review']))}%" in story

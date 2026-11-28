@@ -162,6 +162,23 @@ def test_escalation_counts_what_went_to_a_human_and_what_the_cuts_would_take(tmp
     assert (out["accepted_by_cut"], out["wrong_accepted"], out["with_cut"], out["rate_with_cut"]) == (2, 1, 1, 0.2)   # the held lookup has no cut
 
 
+def test_escalation_adds_every_file_into_one_all_row(tmp_path):
+    from agents import resolver, store
+    def row(era, unit, stage, by="x"):
+        return {"era": era, "state": "s", "unit": unit, "stage": stage, "proposed_by": by, "verified": "1", "reviewer_note": ""}
+    rows = {("2001_2014", "s", "a"): row("2001_2014", "a", "exact"), ("2001_2014", "s", "b"): row("2001_2014", "b", "llm", "llm:m"),
+            ("2015", "s", "c"): row("2015", "c", "llm", "llm:m"), ("2015", "s", "d"): row("2015", "d", "human", "audit:x"),
+            ("2015", "s", "e"): row("2015", "e", "human", "carried:2001_2014")}         # a carried decision is not 2015's own work
+    path = tmp_path / "um.csv"
+    resolver.write_rows(path, {k: {c: v.get(c, "") for c in resolver.CSV_COLUMNS} for k, v in rows.items()})
+    g = scored([("llm", 0.95, "district", True, "b"), ("llm", 0.95, "district", False, "c")])
+    g.loc[1, "era"] = "2015"
+    e = metrics.escalation(store.connect(tmp_path / "t.db"), path, gold=g)
+    assert (e["2001_2014"]["needed_review"], e["2015"]["needed_review"]) == (1, 2)
+    assert e["all"] == {"units": 4, "needed_review": 3, "rate": 0.75, "accepted_by_cut": 2, "wrong_accepted": 1, "with_cut": 1,
+                        "rate_with_cut": 0.25}                                      # c and b skip the person; d, a hand fix, cannot
+
+
 def test_the_answer_key_rebuilds_from_the_committed_records_alone(tmp_path):
     """The frozen key's proposals come from the record the review saw (evals/gold/proposals_before_review.csv), so a
     store with no model cache rebuilds them exactly: nothing depends on which later answer the cache kept."""

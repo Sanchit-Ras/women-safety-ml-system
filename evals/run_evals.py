@@ -158,7 +158,8 @@ def render(m: dict) -> str:
           "", "Needed review: the names that went to a human, including the police-unit names the lookup stages hold for one "
               "(reports before 2026-10-18 left those out). With the cuts in code: the same names had the cuts in "
               "`resolver.ACCEPT_WITHOUT_REVIEW` been in place; what the cuts take is measured on the gold set, which holds the "
-              "reviewed answers of the stages the cuts apply to.",
+              "reviewed answers of the stages the cuts apply to. all: every file together, the same scope as the gold-set "
+              "numbers above. For 2016 and 2017_plus, units are only the rows a decision overrides; those files carry codes.",
           "", f"Open escalations: {e['open_escalations']}.", "",
           "## Operations: model calls, latency, tokens, cost", "",
           "| step | calls | p50 ms | p95 ms | prompt tokens | completion tokens | answers | INR total | INR per 1,000 answers |", "|---|---|---|---|---|---|---|---|---|"]

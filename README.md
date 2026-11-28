@@ -26,8 +26,8 @@ India?*
   district codes in 76 model answers.
 - **LLM evaluation (evals) harness**: gold datasets, precision with confidence intervals, calibration, hallucination
   detection, cost and latency tracking. A measured confidence threshold for **human-in-the-loop** review would cut
-  manual checks by **67%** (124 → 41 names, replayed on names a person had already checked) at a measured cost of
-  2 errors.
+  manual checks by **61%** (142 → 55 names across all four files, replayed on names a person had already checked) at
+  a measured cost of 2 errors.
 - **Data engineering**: 4 file formats and 17,140 records unified into one schema; 22 years re-based onto today's
   **754 districts**; NCRB police units filed under the wrong district detected and moved; the whole dataset rebuilt from
   source and verified on every push.
@@ -81,12 +81,12 @@ flowchart LR
 | What | Result | Evidence |
 |---|---|---|
 | Districts anyone can look up and compare | **783** on today's map; **576** compared over all 22 years and **678** since 2017; a **16,584-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
-| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-26.md) |
-| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-26.md) |
-| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-26.md) |
-| Names a person must check, replayed on reviewed names | **124 → 41** (−67%), 2 errors let through | [eval report](evals/reports/2026-11-26.md) |
+| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-28.md) |
+| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-28.md) |
+| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-28.md) |
+| Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-11-28.md) |
 | Records re-read from the source files | **100 of 100** match (700 of 700 counts) | [records gold set](evals/gold/records.csv) |
-| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-26.md) |
+| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-28.md) |
 | Watch list: fastest-growing districts, compared with similar-sized ones | **22.5%** right vs 10% by guessing; a one-line rule gets 21.7% | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | Size of next year's change | forecast only a little better than "no change" (off by 22.0 points vs 23.2), so not shown | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | LangGraph vs hand-built | same answers (92%); 14 vs 35 lines; +21 packages | [framework report](evals/reports/2026-11-01_frameworks.md) |
@@ -198,7 +198,7 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 
 | Report | What it shows |
 |---|---|
-| [evals/reports/2026-11-26.md](evals/reports/2026-11-26.md) | coverage, extraction, precision, calibration, the threshold, hallucination, cost |
+| [evals/reports/2026-11-28.md](evals/reports/2026-11-28.md) | coverage, extraction, precision, calibration, the threshold, hallucination, cost |
 | [ml/reports/2026-11-26_bakeoff.md](ml/reports/2026-11-26_bakeoff.md) | the 11-method model comparison and the watch list's contest |
 | [evals/reports/2026-11-01_frameworks.md](evals/reports/2026-11-01_frameworks.md) | hand-built vs LangGraph vs LangChain, live |
 | [ml/reports/2026-09-13_era_a_baseline.md](ml/reports/2026-09-13_era_a_baseline.md) | the leakage-free baseline |

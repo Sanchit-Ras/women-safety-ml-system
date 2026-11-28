@@ -1,11 +1,11 @@
 // Every number the "How it was built" page quotes, in one place. tests/test_export_app.py checks each one against the
 // report it comes from, so the page cannot drift from the evidence.
-const EVAL = "evals/reports/2026-11-26.md";
+const EVAL = "evals/reports/2026-11-28.md";
 
 export const RESULTS = [
   { value: "98.4%", what: "of 989 messy old place names placed on today's districts", vs: "rule-based matching: 56.6%", report: EVAL },
   { value: "0 of 76", what: "model answers named a district outside the allowed list", vs: "a guard rejects any that would", report: EVAL },
-  { value: "124 → 41", what: "names a person would check with a measured confidence threshold, replayed on names already checked", vs: "−67%, at a measured cost of 2 errors", report: EVAL },
+  { value: "142 → 55", what: "names a person would check with a measured confidence threshold, replayed on the names already checked in all four files", vs: "−61%, at a measured cost of 2 errors", report: EVAL },
   { value: "99.5%", what: "of 17,140 records from 4 file formats placed on a district", vs: "the whole dataset is rebuilt and checked on every push", report: EVAL },
   { value: "23%", what: "of next-year watch-list flags were right in tests on 2019–2022", vs: "10% by guessing, 13% by size alone, 22% for the one-line rule 'fell the most last year'", report: "ml/reports/2026-11-26_bakeoff.md" },
   { value: "Same 92%", what: "accuracy from LangGraph as from the hand-built loop, with identical answers on the same 66 names", vs: "but 35 lines of control code instead of 14", report: "evals/reports/2026-11-01_frameworks.md" },
@@ -21,7 +21,7 @@ export const STEPS = [
 export const STORIES = [
   {
     title: "The model is trusted only where it earned it",
-    text: "Gemini's confidence was compared with how often it was actually right: above 0.90 it was right 51 times in 52. Replayed on the names a person had already checked, a threshold there would cut the names to check from 124 to 41, and the 2 errors it would let through are written down.",
+    text: "Gemini's confidence was compared with how often it was actually right: above 0.90 it was right 51 times in 52. Replayed on the names a person had already checked, a threshold there would cut the names to check from 142 to 55 across all four files, and the 2 errors it would let through are written down.",
     link: EVAL,
   },
   {

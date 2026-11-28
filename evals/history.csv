@@ -4,3 +4,4 @@ date,coverage_all,extraction_field_exact_match,resolution_precision_automatic,re
 2026-10-17,0.9956,1.0,0.9266,0.9091,0,0.0,0.1112,,,0.0195,7397,37.7,,972c120696f9/059d3043b7ac/040a0cdebe86/9694d303506f
 2026-10-18,0.9956,1.0,0.9266,0.9091,0,0.0,0.0425,0.9,2,0.0195,7397,37.7,"project_context=1,resolver=1,lineage=1,lineage_neighbour=1,crosswalk=1,repair=1",972c120696f9/15a34e917db4/29ad5a7e3834/4855f003db82/7919755fce43/78ce32ba73ad
 2026-11-26,0.995,1.0,0.9352,0.9394,0,0.0,0.0415,0.9,2,0.0235,7397,37.7,"project_context=1,resolver=1,lineage=1,lineage_neighbour=1,crosswalk=1,repair=1",972c120696f9/15a34e917db4/29ad5a7e3834/4855f003db82/7919755fce43/78ce32ba73ad
+2026-11-28,0.995,1.0,0.9352,0.9394,0,0.0,0.0415,0.9,2,0.0235,7397,37.7,"project_context=1,resolver=1,lineage=1,lineage_neighbour=1,crosswalk=1,repair=1",972c120696f9/15a34e917db4/29ad5a7e3834/4855f003db82/7919755fce43/78ce32ba73ad
