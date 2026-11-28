@@ -519,10 +519,15 @@ def replace_registry(conn: sqlite3.Connection, states: list[tuple], districts: l
                          "last_seen_year) VALUES (?, ?, ?, ?, ?)", circles)
 
 
+def escalation_key(ref: dict) -> str:
+    """The ref as the queue stores it: one spelling per ref, so the same item is always found again."""
+    return json.dumps(ref, sort_keys=True)
+
+
 def add_escalation(conn: sqlite3.Connection, *, kind: str, ref: dict, violations: list[dict]) -> bool:
     """Queue something for a human. Returns False when an identical item is
     already open, so re-running a build never duplicates the queue."""
-    ref_json = json.dumps(ref, sort_keys=True)
+    ref_json = escalation_key(ref)
     if conn.execute("SELECT 1 FROM escalations WHERE kind = ? AND ref_json = ? AND status = 'open'",
                     (kind, ref_json)).fetchone():
         return False

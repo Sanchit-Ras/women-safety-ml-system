@@ -207,6 +207,47 @@ def test_validator_marks_every_rule_and_never_changes_a_count(world):
     assert validator.validate(conn)["escalations_queued"] == 0                                    # a second pass queues nothing twice
 
 
+def test_a_rebuild_keeps_the_record_queue_true_to_the_data(world):
+    """An entry whose record now passes, or whose row no longer makes a record, is resolved with a note, never deleted;
+    a record still flagged gets this run's reasons on its entry; an entry of an era this run did not check is left alone."""
+    conn = world["conn"]
+    resolver.apply(conn, csv_path=world["csvs"]["unit_map"])
+    loaders.load_raw_rows(conn, "2001_2014", world["raw"]["2001_2014"])
+    loaders.build_records(conn, "2001_2014", registry=REGISTRY)
+    validator.validate(conn)                                                       # 4 entries: the spike, 2 duplicates, MYSTERY
+    source = conn.execute("SELECT source_file FROM raw_rows WHERE era = '2001_2014' LIMIT 1").fetchone()[0]
+    total_row = {"era": "2001_2014", "source_file": source, "source_row": 5, "state": "ANDHRA PRADESH", "district": "TOTAL", "year": 2001}
+    other_era = {"era": "2017_plus", "source_file": "c.csv", "source_row": 0, "state": "x", "district": "y", "year": 2017}
+    for ref in (total_row, other_era):                                             # left by older builds
+        store.add_escalation(conn, kind="record", ref=ref, violations=[{"rule": "spike", "field": "rape", "message": "old"}])
+
+    def change_source(row, rape):                    # the file changes; records are rebuilt from raw rows, as every build does
+        payload = json.loads(conn.execute("SELECT payload_json FROM raw_rows WHERE era = '2001_2014' AND source_row = ?", (row,)).fetchone()[0])
+        payload["Rape"] = str(rape)
+        with conn:
+            conn.execute("UPDATE raw_rows SET payload_json = ? WHERE era = '2001_2014' AND source_row = ?", (json.dumps(payload), row))
+        loaders.build_records(conn, "2001_2014", registry=REGISTRY)
+
+    def entry(ref):
+        return conn.execute("SELECT status, resolution, violations_json FROM escalations WHERE ref_json = ?", (store.escalation_key(ref),)).fetchone()
+
+    spike = {"era": "2001_2014", "source_file": source, "source_row": 3, "state": "ANDHRA PRADESH", "district": "ANANTAPUR", "year": 2004}
+    change_source(0, 14)                                     # 2001 moves the usual for 2004 from 11.5 to 12; 2004 is still a spike
+    s = validator.validate(conn, era="2001_2014")
+    assert (s["escalations_queued"], s["escalations_closed"], s["escalations_updated"]) == (0, 1, 1)
+    assert json.loads(entry(spike)["violations_json"]) == [{"rule": "spike", "field": "rape", "value": 500, "usual": 12.0,
+                                                           "message": "500 in 2004 vs a median of 12 over the unit's other years"}]
+    assert tuple(entry(total_row))[:2] == ("resolved", validator.GONE_NOTE)        # a state total makes no record
+
+    change_source(3, 12)                                     # 2004 corrected at the source: nothing left to flag
+    s = validator.validate(conn, era="2001_2014")
+    assert (s["escalations_closed"], s["escalations_updated"]) == (1, 0)
+    assert tuple(entry(spike))[:2] == ("resolved", validator.PASSED_NOTE)
+    assert entry(other_era)["status"] == "open"                                    # 2017+ was not checked in this run
+    open_now = conn.execute("SELECT COUNT(*) FROM escalations WHERE kind = 'record' AND status = 'open'").fetchone()[0]
+    assert open_now == 4 and conn.execute("SELECT COUNT(*) FROM escalations").fetchone()[0] == 6   # 2 duplicates, MYSTERY, 2017+; none deleted
+
+
 def test_build_produces_the_panel_the_parquet_file_and_a_trace_and_is_a_no_op_when_rerun(world):
     conn = world["conn"]
     out = run_build(world)
