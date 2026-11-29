@@ -2,7 +2,7 @@
 
 coverage            share of source rows that land on a district, per era, next to the notebook's name-equality rule
 extraction          the stored records against the verified gold records: field and record exact-match
-resolution          precision of the automatic stages on the district gold set, by stage
+resolution          precision of each automatic stage on the district gold set, on its own rows (never pooled)
 calibration         the model's self-reported confidence against its precision, in bins, with Wilson intervals
 acceptance          per scored stage: what accepting answers at or above a cut takes from the human and lets through
                     wrong, at every observed score; the rule's cut against the cut in the resolver; a drop-one check
@@ -123,18 +123,16 @@ def extraction(conn, records_gold: Path) -> dict:
 # ---- resolution precision ------------------------------------------------------------------------------------
 
 def resolution(gold: pd.DataFrame) -> dict:
-    """Per automatic stage: answered = rows where the stage proposed a code or 'no district'; correct = the proposal
-    matched the verified decision; precision = correct / answered. 'unresolved' rows (escalated with no answer) and
-    'human' rows (nothing automatic) are counted, not scored."""
+    """Per automatic stage, each on its own rows: answered = rows where the stage proposed a code or 'no district';
+    correct = the proposal matched the verified decision; precision = correct / answered. The stages are never added
+    together: a pooled precision is mostly the largest stage's and lets a strong stage hide a weak one. 'unresolved'
+    rows (escalated with no answer) and 'human' rows (nothing automatic) are counted, not scored."""
     out = {}
     scored = gold[~gold["proposed_stage"].isin(("human", "unresolved"))]
     for stage, g in scored.groupby("proposed_stage"):
         n, correct = len(g), int((g["corrected"] == 0).sum())
         lo, hi = wilson(correct, n)
         out[stage] = {"answered": n, "correct": correct, "precision": correct / n, "ci95": [lo, hi]}
-    n, correct = len(scored), int((scored["corrected"] == 0).sum())
-    lo, hi = wilson(correct, n)
-    out["all_automatic"] = {"answered": n, "correct": correct, "precision": correct / n if n else 0.0, "ci95": [lo, hi]}
     out["unresolved"] = int((gold["proposed_stage"] == "unresolved").sum())
     out["human_only"] = int((gold["proposed_stage"] == "human").sum())
     out["gold_rows"] = int(len(gold))

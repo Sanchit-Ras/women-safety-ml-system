@@ -12,11 +12,12 @@ def gold(rows):
     return pd.DataFrame(rows, columns=["proposed_stage", "proposed_confidence", "corrected"])
 
 
-def test_resolution_precision_scores_only_the_automatic_stages():
+def test_resolution_precision_scores_each_automatic_stage_on_its_own_rows():
     g = gold([("llm", "0.9", 0), ("llm", "0.9", 1), ("fuzzy", "0.92", 0), ("human", "", 0), ("unresolved", "", 0)])
     r = metrics.resolution(g)
     assert r["llm"]["answered"] == 2 and r["llm"]["precision"] == 0.5 and r["fuzzy"]["precision"] == 1.0
-    assert r["all_automatic"]["answered"] == 3 and r["unresolved"] == 1 and r["human_only"] == 1 and r["gold_rows"] == 5
+    assert "all_automatic" not in r                                     # the stages are never added together
+    assert r["unresolved"] == 1 and r["human_only"] == 1 and r["gold_rows"] == 5
 
 
 def test_calibration_bins_carry_wilson_intervals():
@@ -67,7 +68,6 @@ def test_the_report_renders_and_the_history_row_has_every_column(tmp_path):
          "notebook_coverage": {"units": 4, "matched": 3, "share": 0.75, "pipeline_units": 4, "pipeline_share": 1.0, "no_district_units": 0,
                                "rows": 40, "rows_share": 0.8, "pipeline_rows_share": 1.0, "spec_figure": 0.727},
          "resolution": {"llm": {"answered": 2, "correct": 1, "precision": 0.5, "ci95": [0.1, 0.9]},
-                        "all_automatic": {"answered": 2, "correct": 1, "precision": 0.5, "ci95": [0.1, 0.9]},
                         "unresolved": 0, "human_only": 1, "gold_rows": 3},
          "calibration_llm": [{"bin": "[0.95, 0.99)", "answered": 1, "correct": 1, "precision": 1.0, "ci95": [0.2, 1.0], "mean_confidence": 0.95}],
          "calibration_fuzzy": [], "hallucination": {"records": 10, "records_without_source_row": 0, "resolver_answers": 2,

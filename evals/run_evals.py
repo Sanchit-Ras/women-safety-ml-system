@@ -21,8 +21,9 @@ REPORTS_DIR = ROOT / "evals" / "reports"
 HISTORY_PATH = ROOT / "evals" / "history.csv"
 # escalation_units_2001_2014: the share of the 2001-2014 names the pipeline of that date sends to a human, so a
 # line written after the cuts went in counts them (and wrong_accepted_without_review says what they let through).
-HISTORY_COLUMNS = ["date", "coverage_all", "extraction_field_exact_match", "resolution_precision_automatic",
-                   "resolution_precision_llm", "hallucination_records",
+# Precision is one column per stage that may skip a person, never pooled (the pooled column went on 2026-11-29).
+HISTORY_COLUMNS = ["date", "coverage_all", "extraction_field_exact_match", "resolution_precision_llm",
+                   "resolution_precision_fuzzy", "hallucination_records",
                    "hallucination_resolver_rate", "escalation_units_2001_2014", "llm_accept_confidence",
                    "wrong_accepted_without_review", "escalation_records", "resolver_p95_ms",
                    "inr_per_1000_resolver_answers", "prompt_versions", "prompt_fingerprint"]
@@ -130,7 +131,8 @@ def render(m: dict) -> str:
     for stage, v in r.items():
         if isinstance(v, dict):
             L.append(f"| {stage} | {v['answered']} | {v['correct']} | {_pct(v['precision'])} | {_ci(v['ci95'])} |")
-    L += ["", f"Not scored: {r['unresolved']} rows the stages escalated without an answer, {r['human_only']} rows decided by hand with no automatic proposal.",
+    L += ["", f"Each stage is scored on its own rows; the stages are never added together. Not scored: {r['unresolved']} rows "
+              f"the stages escalated without an answer, {r['human_only']} rows decided by hand with no automatic proposal.",
           "", "## Calibration: the model's confidence against its precision", "", "| confidence bin | answered | correct | precision | 95% interval | mean confidence |", "|---|---|---|---|---|---|"]
     for b in m["calibration_llm"]:
         L.append(f"| {b['bin']} | {b['answered']} | {b['correct']} | {_pct(b['precision'])} | {_ci(b['ci95'])} | "
@@ -184,8 +186,8 @@ def history_row(m: dict) -> dict:
     era_a = e.get("2001_2014", {})
     return {"date": m["date"], "coverage_all": round(m["coverage"]["all"]["share"], 4),
             "extraction_field_exact_match": round(x["all"]["field_exact_match"], 4) if x else "",
-            "resolution_precision_automatic": round(r["all_automatic"]["precision"], 4),
             "resolution_precision_llm": round(r.get("llm", {}).get("precision", float("nan")), 4),
+            "resolution_precision_fuzzy": round(r.get("fuzzy", {}).get("precision", float("nan")), 4),
             "hallucination_records": h["records_without_source_row"], "hallucination_resolver_rate": round(h["resolver_rate"], 4),
             "escalation_units_2001_2014": round(era_a.get("rate_with_cut", era_a.get("rate", float("nan"))), 4),
             "llm_accept_confidence": "" if not acc or acc["llm"]["in_code"] is None else acc["llm"]["in_code"],

@@ -24,10 +24,11 @@ India?*
 - **LLM data pipeline** (Python, Gemini, structured outputs, prompt engineering): placed **98.4%** of 989 messy
   historical place names on today's districts, against **56.6%** for rule-based name matching, with **0 hallucinated**
   district codes in 76 model answers.
-- **LLM evaluation (evals) harness**: gold datasets, precision with confidence intervals, calibration, hallucination
-  detection, cost and latency tracking. A measured confidence threshold for **human-in-the-loop** review would cut
-  manual checks by **61%** (142 → 55 names across all four files, replayed on names a person had already checked) at
-  a measured cost of 2 errors.
+- **LLM evaluation (evals) harness** for the whole pipeline: gold datasets, precision per step with confidence
+  intervals, calibration, hallucination detection, cost and latency tracking. Measured thresholds for
+  **human-in-the-loop** review, one on the model's confidence and one on the fuzzy-match score, would cut manual checks
+  by **61%** (142 → 55 names across all four files, replayed on names a person had already checked) at a measured cost
+  of 2 errors.
 - **Data engineering**: 4 file formats and 17,140 records unified into one schema; 22 years re-based onto today's
   **754 districts**; NCRB police units filed under the wrong district detected and moved; the whole dataset rebuilt from
   source and verified on every push.
@@ -81,16 +82,16 @@ flowchart LR
 | What | Result | Evidence |
 |---|---|---|
 | Districts anyone can look up and compare | **783** on today's map; **576** compared over all 22 years and **678** since 2017; a **16,584-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
-| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-28.md) |
-| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-28.md) |
-| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-28.md) |
-| Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-11-28.md) |
+| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-29.md) |
+| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-29.md) |
+| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-29.md) |
+| Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-11-29.md) |
 | Records re-read from the source files | **100 of 100** match (700 of 700 counts) | [records gold set](evals/gold/records.csv) |
-| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-28.md) |
+| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-29.md) |
 | Watch list: fastest-growing districts, compared with similar-sized ones | **22.5%** right vs 10% by guessing; a one-line rule gets 21.7% | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | Size of next year's change | forecast only a little better than "no change" (off by 22.0 points vs 23.2), so not shown | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | LangGraph vs hand-built | same answers (92%); 14 vs 35 lines; +21 packages | [framework report](evals/reports/2026-11-01_frameworks.md) |
-| Checks on every push | 4 jobs; the eval gate alone runs 11 checks | [workflow](.github/workflows/evals.yml) |
+| Checks on every push | 4 jobs; the eval gate alone runs 12 checks | [workflow](.github/workflows/evals.yml) |
 
 ## What's inside
 
@@ -104,18 +105,20 @@ tokens, cost and latency for every call, falls back to a second provider, and ca
 Code: [agents/resolver.py](agents/resolver.py), [agents/llm_client.py](agents/llm_client.py),
 prompts as versioned files in [prompts/](prompts/).
 
-### Evals: measuring the AI before trusting it
+### Evals: measuring every step, the AI included, before trusting it
 
 - **Answer keys**: 119 human-reviewed name mappings and 100 records re-read straight from the source files, frozen so
   they cannot drift ([evals/gold](evals/gold/)).
 - **Metrics**: precision per stage with Wilson intervals, a calibration curve (does "90% sure" mean right 90% of the
   time?), hallucination counts, escalation rate, tokens, cost and latency ([evals/metrics.py](evals/metrics.py)).
-- **A measured threshold**: above 0.90 confidence the model was right 51 times in 52; below it, 11 in 14. Answers at or
-  above the cut may skip human review. A written rule for choosing a cut (the lowest with at least 20 answers, 95% of
+- **Measured thresholds**: at 0.90 confidence or more the model was right 51 times in 52; below it, 11 in 14. Answers at
+  or above the cut may skip human review. A written rule for choosing a cut (the lowest with at least 20 answers, 95% of
   them right) would accept every answer the model gives; the code uses the stricter 0.90, and the gate fails if the
-  code is ever looser than the rule.
+  code is ever looser than the rule. The fuzzy-match stage has its own cut (a score of 90: 34 of its 35 answers right);
+  the old-map stage has none, so a person checks every answer it gives.
 - **A regression gate in CI**: on every push, GitHub rebuilds the whole dataset from the committed files and fails if
-  coverage, extraction, precision, the threshold or the prompt versions drift ([evals/gate.py](evals/gate.py)).
+  coverage, extraction, the precision of each stage that may skip review (never pooled), the thresholds or the prompt
+  versions drift ([evals/gate.py](evals/gate.py)).
 - **A live check**: a manual job asks today's model about 20 answer-key names (19 of 20 matched on the last run).
 
 ### Data engineering: 22 years on one map
@@ -171,8 +174,8 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 
 - **Cheap and certain first, the LLM last.** Lookups and fuzzy matching handle most names for free; Gemini sees only
   what is left, so cost and risk stay small.
-- **Trust from measurement.** The confidence threshold comes from a calibration curve, not intuition, and its cost
-  (2 wrong names) is written down.
+- **Trust from measurement.** Both thresholds were measured on the answer key, not picked by intuition, and their cost
+  (2 wrong names, one each) is written down.
 - **No RAG, by design.** Each state's candidate list fits in the prompt, so a retrieval layer would add moving parts
   without adding information.
 - **Human decisions as data.** Mappings, district history and split weights are reviewable CSVs saying who decided and
@@ -198,7 +201,7 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 
 | Report | What it shows |
 |---|---|
-| [evals/reports/2026-11-28.md](evals/reports/2026-11-28.md) | coverage, extraction, precision, calibration, the threshold, hallucination, cost |
+| [evals/reports/2026-11-29.md](evals/reports/2026-11-29.md) | coverage, extraction, precision per step, calibration, the thresholds, hallucination, cost |
 | [ml/reports/2026-11-26_bakeoff.md](ml/reports/2026-11-26_bakeoff.md) | the 11-method model comparison and the watch list's contest |
 | [evals/reports/2026-11-01_frameworks.md](evals/reports/2026-11-01_frameworks.md) | hand-built vs LangGraph vs LangChain, live |
 | [ml/reports/2026-09-13_era_a_baseline.md](ml/reports/2026-09-13_era_a_baseline.md) | the leakage-free baseline |

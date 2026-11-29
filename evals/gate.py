@@ -4,8 +4,14 @@ non-zero when any check fails. It writes no report and no history line; those co
 that holds the model cache.
 
 The checks, and what each one stops:
-  coverage, extraction, records without a source row, resolution precision   a change that quietly worsens the
+  coverage, extraction, records without a source row                          a change that quietly worsens the
                                                                               pipeline's answers
+  resolution precision of each stage that may skip a person (a stage with a   that stage right less than 90% of the
+  cut in resolver.ACCEPT_WITHOUT_REVIEW), each on its own answers             time on the answer key. Stages are never
+                                                                              pooled: a pooled number lets a strong
+                                                                              stage hide a weak one (decision of
+                                                                              2026-11-29). Geometry has no cut, so a
+                                                                              person checks every answer it gives
   the cut in code is not looser than the rule's                               lowering ACCEPT_WITHOUT_REVIEW below
                                                                               what the evidence supports
                                                                               (evals.metrics.pick_cut); a stricter cut
@@ -30,13 +36,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from agents import flags, orchestrator, prompts, store
+from agents import flags, orchestrator, prompts, resolver, store
 from evals import run_evals
 
 ROOT = Path(__file__).resolve().parents[1]
 PANELS = {"panel_observed": ROOT / "data" / "panel_observed.parquet", "panel_rebased": ROOT / "data" / "panel_rebased.parquet"}
 FLAGS = flags.PATH                    # derived like the panels, and compared the same way
-FLOORS = {"coverage_all": 0.99, "resolution_precision_automatic": 0.90}
+FLOORS = {"coverage_all": 0.99, "resolution_precision": 0.90}   # precision: each stage that may skip a person
 
 
 def latest_report(reports_dir: Path = run_evals.REPORTS_DIR) -> tuple[str, dict] | None:
@@ -88,9 +94,13 @@ def checks(m: dict, versions: dict, report: tuple[str, dict] | None, panels: dic
           f"{x['all']['field_exact_match']:.2%}" if x else "no records gold set")
     orphans = m["hallucination"]["records_without_source_row"]
     check("records without a source row = 0", orphans == 0, str(orphans))
-    p = m["resolution"]["all_automatic"]["precision"]
-    check(f"resolution precision, automatic stages >= {FLOORS['resolution_precision_automatic']:.0%}",
-          p >= FLOORS["resolution_precision_automatic"], f"{p:.1%}")
+    for stage, cut in resolver.ACCEPT_WITHOUT_REVIEW.items():      # a stage whose answers may skip a person
+        if cut is None:
+            continue
+        v = m["resolution"].get(stage)                              # its own answers only: stages are never pooled
+        check(f"resolution precision, {stage} >= {FLOORS['resolution_precision']:.0%}",
+              v is not None and v["precision"] >= FLOORS["resolution_precision"],
+              "no reviewed answers" if v is None else f"{v['precision']:.1%} ({v['correct']} of {v['answered']})")
     for stage, a in m.get("acceptance", {}).items():
         fmt = lambda c: "none" if c is None else f"{c:.2f}"   # noqa: E731
         check(f"the cut in code is not looser than the rule's: {stage}", a.get("not_looser", a["same_calls"]),

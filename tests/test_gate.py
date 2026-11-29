@@ -9,7 +9,10 @@ from evals import gate
 
 def metrics(**over):
     m = {"coverage": {"all": {"share": 0.9956}}, "extraction": {"all": {"field_exact_match": 1.0}},
-         "hallucination": {"records_without_source_row": 0}, "resolution": {"all_automatic": {"precision": 0.927}},
+         "hallucination": {"records_without_source_row": 0},
+         "resolution": {"llm": {"answered": 66, "correct": 62, "precision": 62 / 66},
+                        "fuzzy": {"answered": 35, "correct": 34, "precision": 34 / 35},
+                        "geometry": {"answered": 7, "correct": 5, "precision": 5 / 7}},     # no cut, so no floor
          "acceptance": {"llm": {"same_calls": False, "not_looser": True, "pick": 0.3, "in_code": 0.9},
                         "geometry": {"same_calls": True, "not_looser": True, "pick": None, "in_code": None}}}
     m.update(over)
@@ -27,16 +30,22 @@ def failed(results):
 
 def test_every_check_passes_on_todays_numbers():
     results = gate.checks(metrics(), VERSIONS, REPORT, PANELS)
-    assert failed(results) == [] and len(results) == 8
-    assert "gate: 8 checks, 0 failed" in gate.render(results)
+    assert failed(results) == [] and len(results) == 9
+    assert "gate: 9 checks, 0 failed" in gate.render(results)
 
 
 def test_each_floor_fails_on_its_own():
     assert failed(gate.checks(metrics(coverage={"all": {"share": 0.98}}), VERSIONS, REPORT, PANELS)) == ["coverage, all eras >= 99%"]
     assert failed(gate.checks(metrics(extraction={"all": {"field_exact_match": 0.99}}), VERSIONS, REPORT, PANELS)) == ["extraction field exact-match = 100%"]
     assert failed(gate.checks(metrics(hallucination={"records_without_source_row": 3}), VERSIONS, REPORT, PANELS)) == ["records without a source row = 0"]
-    assert failed(gate.checks(metrics(resolution={"all_automatic": {"precision": 0.89}}), VERSIONS, REPORT, PANELS)) == \
-        ["resolution precision, automatic stages >= 90%"]
+    # each stage that may skip a person is checked on its own answers: pooled, these are 101 of 108 (93.5%) and
+    # would pass, which is how a strong stage hides a weak one
+    weak_llm = {"llm": {"answered": 66, "correct": 59, "precision": 59 / 66}, "fuzzy": {"answered": 35, "correct": 35, "precision": 1.0},
+                "geometry": {"answered": 7, "correct": 7, "precision": 1.0}}
+    r = [x for x in gate.checks(metrics(resolution=weak_llm), VERSIONS, REPORT, PANELS) if not x["ok"]]
+    assert [x["check"] for x in r] == ["resolution precision, llm >= 90%"] and r[0]["detail"] == "89.4% (59 of 66)"
+    no_fuzzy = {"llm": {"answered": 66, "correct": 62, "precision": 62 / 66}}          # a stage with a cut and no evidence
+    assert failed(gate.checks(metrics(resolution=no_fuzzy), VERSIONS, REPORT, PANELS)) == ["resolution precision, fuzzy >= 90%"]
     low = metrics(acceptance={"llm": {"same_calls": False, "not_looser": False, "pick": 0.9, "in_code": 0.8}})
     r = [x for x in gate.checks(low, VERSIONS, REPORT, PANELS) if not x["ok"]]
     assert [x["check"] for x in r] == ["the cut in code is not looser than the rule's: llm"] and r[0]["detail"] == "rule 0.90, code 0.80"
