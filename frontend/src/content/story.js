@@ -4,7 +4,7 @@ const EVAL = "evals/reports/2026-11-29.md";
 
 export const RESULTS = [
   { value: "98.4%", what: "of 989 messy old place names placed on today's districts", vs: "rule-based matching: 56.6%", report: EVAL },
-  { value: "0 of 76", what: "model answers named a district outside the allowed list", vs: "a guard rejects any that would", report: EVAL },
+  { value: "0 of 66", what: "names the model answered got a district outside the allowed list (76 answers: 10 names were asked twice)", vs: "a guard rejects any that would", report: EVAL },
   { value: "142 → 55", what: "names a person would check with measured thresholds on the model's confidence and the fuzzy-match score, replayed on the names already checked in all four files", vs: "−61%, at a measured cost of 2 errors", report: EVAL },
   { value: "99.5%", what: "of 17,140 records from 4 file formats placed on a district", vs: "the whole dataset is rebuilt and checked on every push", report: EVAL },
   { value: "23%", what: "of next-year watch-list flags were right in tests on 2019–2022", vs: "10% by guessing, 13% by size alone, 22% for the one-line rule 'fell the most last year'", report: "ml/reports/2026-11-26_bakeoff.md" },

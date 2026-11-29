@@ -122,8 +122,8 @@ def render(m: dict) -> str:
           "| | names placed on a district | rows placed on a district |", "|---|---|---|",
           f"| name equality against today's district names (the old approach) | {_pct(nb['share'])} | {_pct(nb['rows_share'])} |",
           f"| this pipeline | {_pct(nb['pipeline_share'])} | {_pct(nb['pipeline_rows_share'])} |",
-          "", f"Same names and the same code for both lines. The pipeline's remaining {nb['no_district_units']} names are railway police "
-              f"and crime cells, sent to no district on purpose. The build spec quotes {_pct(nb['spec_figure'])} for the original notebook, "
+          "", f"Same names and the same code for both lines. The pipeline's remaining {nb['no_district_units']} names are police units "
+              f"with no district of their own (railway police, crime cells, traffic police and the like), sent to no district on purpose. The build spec quotes {_pct(nb['spec_figure'])} for the original notebook, "
               "which matched against the old map; that figure is quoted, not reproduced.",
           *_extraction_lines(m.get("extraction")),
           "", "## Resolution precision on the gold set", "", "| stage | answered | correct | precision | 95% interval |", "|---|---|---|---|---|"]
@@ -144,8 +144,9 @@ def render(m: dict) -> str:
     h = m["hallucination"]
     L += ["", "## Hallucination", "",
           f"- Records with no source row: **{h['records_without_source_row']}** of {h['records']:,} (every record keys on its raw row).",
-          f"- Resolver answers naming a code that is not a candidate for the state: **{h['resolver_codes_outside_candidates']}** of "
-          f"{h['resolver_answers']} ({_pct(h['resolver_rate'])}); such an answer is escalated, never stored.",
+          f"- Names the resolver placed on a code that is not a candidate for the state: **{h.get('resolver_names_outside', h['resolver_codes_outside_candidates'])}** "
+          f"of {h.get('resolver_names', h['resolver_answers'])} names ({h['resolver_codes_outside_candidates']} of {h['resolver_answers']} answers: "
+          "a name asked twice gives two answers); such an answer is escalated, never stored.",
           f"- Lineage proposals naming a code outside the state's list: **{h['lineage_codes_outside_state']}** of {h['lineage_proposals']} "
           f"({_pct(h['lineage_rate'])}); dropped and escalated.",
           "", "## Escalation: the human work that remained", "",

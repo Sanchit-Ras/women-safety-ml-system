@@ -231,13 +231,18 @@ def hallucination(conn) -> dict:
     records = conn.execute("SELECT COUNT(*) FROM records").fetchone()[0]
     pools = resolver.build_pools(resolver.load_registry())
     asked = outside = 0
+    names, names_outside = set(), set()              # a name asked twice (a repeated question) counts once
     for tag, response in conn.execute("SELECT tag, response_json FROM llm_calls WHERE tag LIKE 'resolve:%'"):
-        pool = pools.get(int(tag.split(":")[1]))
+        state_code = int(tag.split(":")[1])
+        pool = pools.get(state_code)
         for item in json.loads(response).get("items", []):
             asked += 1
+            name = (state_code, norm(item.get("unit", "")))
+            names.add(name)
             code = item.get("district_code")
             if code is not None and (pool is None or code not in pool.codes):
                 outside += 1
+                names_outside.add(name)
     lineage_rows = conn.execute("SELECT COUNT(*) FROM llm_calls WHERE tag LIKE 'lineage:%'").fetchone()[0]
     proposals = sum(len(json.loads(r[0]).get("items", [])) for r in conn.execute("SELECT response_json FROM llm_calls WHERE tag LIKE 'lineage:%'"))
     bad_lineage = sum(1 for (v,) in conn.execute("SELECT violations_json FROM escalations WHERE kind = 'unit'")
@@ -245,6 +250,7 @@ def hallucination(conn) -> dict:
     return {"records": records, "records_without_source_row": int(orphan),
             "resolver_answers": asked, "resolver_codes_outside_candidates": outside,
             "resolver_rate": outside / asked if asked else 0.0,
+            "resolver_names": len(names), "resolver_names_outside": len(names_outside),
             "lineage_calls": lineage_rows, "lineage_proposals": proposals, "lineage_codes_outside_state": bad_lineage,
             "lineage_rate": bad_lineage / proposals if proposals else 0.0}
 

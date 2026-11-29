@@ -20,6 +20,19 @@ def test_resolution_precision_scores_each_automatic_stage_on_its_own_rows():
     assert r["unresolved"] == 1 and r["human_only"] == 1 and r["gold_rows"] == 5
 
 
+def test_hallucination_counts_a_name_once_however_often_it_was_asked(tmp_path):
+    from agents import store
+    conn = store.connect(tmp_path / "t.db")
+    calls = [("resolve:28", [{"unit": "guntakal rly", "district_code": 502}, {"unit": "made up", "district_code": 999999}]),
+             ("resolve:28:again", [{"unit": "Guntakal  Rly", "district_code": 502}])]       # the same name, asked a second time
+    for i, (tag, items) in enumerate(calls):
+        conn.execute("INSERT INTO llm_calls (cache_key, run_id, tag, provider, model, temperature, prompt_hash, schema_hash, "
+                     "response_json) VALUES (?, 'r', ?, 'p', 'm', 0, 'h', 's', ?)", (f"k{i}", tag, json.dumps({"items": items})))
+    h = metrics.hallucination(conn)
+    assert (h["resolver_answers"], h["resolver_codes_outside_candidates"]) == (3, 1)
+    assert (h["resolver_names"], h["resolver_names_outside"]) == (2, 1)
+
+
 def test_calibration_bins_carry_wilson_intervals():
     g = gold([("llm", "0.95", 0)] * 9 + [("llm", "0.95", 1)] + [("llm", "0.7", 1), ("llm", "0.7", 0)])
     rows = {b["bin"]: b for b in metrics.calibration(g)}

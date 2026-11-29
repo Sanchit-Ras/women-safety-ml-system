@@ -23,7 +23,7 @@ India?*
   numbers.
 - **LLM data pipeline** (Python, Gemini, structured outputs, prompt engineering): placed **98.4%** of 989 messy
   historical place names on today's districts, against **56.6%** for rule-based name matching, with **0 hallucinated**
-  district codes in 76 model answers.
+  district codes for the 66 names the model answered.
 - **LLM evaluation (evals) harness** for the whole pipeline: gold datasets, precision per step with confidence
   intervals, calibration, hallucination detection, cost and latency tracking. Measured thresholds for
   **human-in-the-loop** review, one on the model's confidence and one on the fuzzy-match score, would cut manual checks
@@ -84,7 +84,7 @@ flowchart LR
 | Districts anyone can look up and compare | **783** on today's map; **576** compared over all 22 years and **678** since 2017; a **16,584-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
 | Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-29.md) |
 | Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-29.md) |
-| Model answers naming a district outside the allowed list | **0 of 76** | [eval report](evals/reports/2026-11-29.md) |
+| Names the model placed outside the allowed list | **0 of 66** (76 answers: 10 names were asked twice) | [eval report](evals/reports/2026-11-29.md) |
 | Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-11-29.md) |
 | Records re-read from the source files | **100 of 100** match (700 of 700 counts) | [records gold set](evals/gold/records.csv) |
 | Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-29.md) |

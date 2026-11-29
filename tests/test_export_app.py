@@ -387,7 +387,7 @@ def test_the_site_quotes_the_numbers_of_the_reports(app_data):
     r = json.loads((root / "evals" / "reports" / "2026-11-29.json").read_text(encoding="utf-8"))
     nb, h, esc, cov = r["notebook_coverage"], r["hallucination"], r["escalation"]["all"], r["coverage"]["all"]
     assert f"{nb['pipeline_share']:.1%} of {nb['units']:,}" in pages and f"{nb['share']:.1%}" in pages
-    assert f"{h['resolver_codes_outside_candidates']} of {h['resolver_answers']}" in story
+    assert f"{h['resolver_names_outside']} of {h['resolver_names']}" in story and f"{h['resolver_answers']} answers" in story
     assert f"{esc['needed_review']} → {esc['with_cut']}" in story and f"−{round(100 * (1 - esc['with_cut'] / esc['needed_review']))}%" in story
     assert f"{esc['wrong_accepted']} errors" in story and f"from {esc['needed_review']} to {esc['with_cut']}" in story
     assert f"{cov['share']:.1%}" in story and f"{cov['records']:,} records" in story

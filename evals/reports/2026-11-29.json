@@ -613,6 +613,8 @@
   "resolver_answers": 76,
   "resolver_codes_outside_candidates": 0,
   "resolver_rate": 0.0,
+  "resolver_names": 66,
+  "resolver_names_outside": 0,
   "lineage_calls": 27,
   "lineage_proposals": 180,
   "lineage_codes_outside_state": 2,
