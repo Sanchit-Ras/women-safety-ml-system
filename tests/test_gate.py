@@ -13,7 +13,7 @@ def metrics(**over):
          "resolution": {"llm": {"answered": 66, "correct": 62, "precision": 62 / 66},
                         "fuzzy": {"answered": 35, "correct": 34, "precision": 34 / 35},
                         "geometry": {"answered": 7, "correct": 5, "precision": 5 / 7}},     # no cut, so no floor
-         "acceptance": {"llm": {"same_calls": False, "not_looser": True, "pick": 0.3, "in_code": 0.9},
+         "acceptance": {"llm": {"same_calls": False, "not_looser": True, "pick": 0.7, "in_code": 0.9},
                         "geometry": {"same_calls": True, "not_looser": True, "pick": None, "in_code": None}}}
     m.update(over)
     return m

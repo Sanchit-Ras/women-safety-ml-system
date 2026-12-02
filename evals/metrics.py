@@ -5,7 +5,8 @@ extraction          the stored records against the verified gold records: field 
 resolution          precision of each automatic stage on the district gold set, on its own rows (never pooled)
 calibration         the model's self-reported confidence against its precision, in bins, with Wilson intervals
 acceptance          per scored stage: what accepting answers at or above a cut takes from the human and lets through
-                    wrong, at every observed score; the rule's cut against the cut in the resolver; a drop-one check
+                    wrong, at every score a cut could sit at; the rule's cut against the cut in the resolver; a
+                    drop-one check. An answer no cut accepts ('cannot tell') stays with the human, outside the rule
 hallucination       records with no source row (structural, expected 0) and model answers naming a code outside
                     the allowed list (resolver: not a candidate for the state; lineage: outside the state's codes)
 escalation          how much human work remained: units needing review (and the same names under the resolver's
@@ -170,11 +171,20 @@ def _takes(a: pd.DataFrame, stage: str, cut: float | None) -> pd.Series:
                      index=a.index, dtype=bool)
 
 
+def _can_be_taken(a: pd.DataFrame, stage: str) -> pd.Series:
+    """Which answers some cut would take: all but the ones the resolver's acceptance test refuses at any score (kind
+    'unknown', the model saying it cannot tell). Those go to a human whatever the cut, so they are not the cut's data:
+    no cut is drawn at their score, and the drop-one check does not hide them."""
+    return _takes(a, stage, -math.inf)
+
+
 def pick_cut(a: pd.DataFrame, stage: str, min_answers: int = ACCEPT_MIN_ANSWERS,
              min_precision: float = ACCEPT_MIN_PRECISION) -> float | None:
-    """The rule: the lowest observed score with at least min_answers answers at or above it, at least min_precision
-    of them right. None when no score qualifies: too few answers, or too many of them wrong."""
-    for cut in sorted(a["score"].unique()):
+    """The rule: the lowest score of an answer a cut could take, with at least min_answers answers taken at or above
+    it, at least min_precision of them right. None when no score qualifies: too few answers, or too many of them wrong.
+    A cut is never drawn at the score of an answer no cut takes: below the lowest answer it could take nothing was
+    measured, so a lower cut would promise more than the answers show."""
+    for cut in sorted(a.loc[_can_be_taken(a, stage), "score"].unique()):
         took = a[_takes(a, stage, cut)]
         if len(took) >= min_answers and took["right"].mean() >= min_precision:
             return float(cut)
@@ -186,39 +196,43 @@ def _blank(x):
 
 
 def acceptance(gold: pd.DataFrame, stage: str, in_code: float | None) -> dict:
-    """What accepting a stage's answers without review would take and cost, on its reviewed answers. At every
-    observed score: answers taken, the wrong ones among them, the rest still sent to a human. Then the rule's cut,
+    """What accepting a stage's answers without review would take and cost, on its reviewed answers. At every score
+    a cut could sit at: answers taken, the wrong ones among them, the rest still sent to a human. Then the rule's cut,
     whether the cut in code makes the same calls, and two checks on choosing a cut from the answers it is graded on:
     the rule re-run without each answer in turn (does a single answer move it?), and each answer graded by the cut
     chosen without it (an estimate for names the cut has not seen). ``not_looser``: the cut in code takes no answer the
-    rule's cut would not take (a stricter cut in code is allowed: decision of 2026-11-26)."""
+    rule's cut would not take (a stricter cut in code is allowed: decision of 2026-11-26). ``cannot_be_accepted``: the
+    answers no cut could take ('cannot tell'). They are counted with the human at every cut, and take no part in
+    choosing or checking the cut: the cut never decides anything about them (decision of 2026-12-02)."""
     a = _scored(gold, stage)
+    t = a[_can_be_taken(a, stage)]                                     # the cut's data: the answers some cut could take
     points = []
-    for cut in sorted(a["score"].unique(), reverse=True):
+    for cut in sorted(t["score"].unique(), reverse=True):
         took = a[_takes(a, stage, cut)]
         n, ok = len(took), int(took["right"].sum())
         points.append({"cut": float(cut), "accepted": n, "wrong": n - ok, "to_human": len(a) - n,
                        "precision": ok / n if n else None, "ci95": list(wilson(ok, n)) if n else None})
-    pick = pick_cut(a, stage)
+    pick = pick_cut(t, stage)
     moves, held_out = [], []
-    for i in a.index:
-        rest = a.drop(index=i)
+    for i in t.index:
+        rest = t.drop(index=i)
         cut = pick_cut(rest, stage)
         if not (_takes(rest, stage, cut) == _takes(rest, stage, pick)).all():
-            moves.append({"unit": a.at[i, "unit"], "score": float(a.at[i, "score"]), "right": bool(a.at[i, "right"]), "cut": cut})
-        if _takes(a.loc[[i]], stage, cut).iloc[0]:
-            held_out.append(bool(a.at[i, "right"]))
+            moves.append({"unit": t.at[i, "unit"], "score": float(t.at[i, "score"]), "right": bool(t.at[i, "right"]), "cut": cut})
+        if _takes(t.loc[[i]], stage, cut).iloc[0]:
+            held_out.append(bool(t.at[i, "right"]))
     took = a[_takes(a, stage, in_code)]
     wrong = [{"state": r["state"], "unit": r["unit"], "score": float(r["score"]), "proposed_kind": _blank(r["proposed_kind"]),
               "proposed_code": None if pd.isna(r["proposed_code"]) else int(r["proposed_code"]),
               "gold_code": None if pd.isna(r["gold_code"]) else int(r["gold_code"]), "gold_name": _blank(r["gold_name"])}
              for r in took[~took["right"]].to_dict("records")]
     k = sum(held_out)
-    return {"answers": len(a), "right": int(a["right"].sum()), "points": points, "pick": pick, "in_code": in_code,
+    return {"answers": len(a), "right": int(a["right"].sum()), "cannot_be_accepted": len(a) - len(t),
+            "points": points, "pick": pick, "in_code": in_code,
             "same_calls": bool((_takes(a, stage, pick) == _takes(a, stage, in_code)).all()),
             "not_looser": bool((~_takes(a, stage, in_code) | _takes(a, stage, pick)).all()),
             "accepted": len(took), "wrong_accepted": wrong,
-            "drop_one_runs": len(a), "drop_one_same_calls": len(a) - len(moves), "drop_one_moves": moves,
+            "drop_one_runs": len(t), "drop_one_same_calls": len(t) - len(moves), "drop_one_moves": moves,
             "held_out_accepted": len(held_out), "held_out_right": k,
             "held_out_precision": k / len(held_out) if held_out else None,
             "held_out_ci95": list(wilson(k, len(held_out))) if held_out else None}

@@ -105,8 +105,11 @@ AUTO_VERIFIED_STAGES = ("exact", "circle", "rule", "successor")
 # of 66 runs the rule picks 0.85, and answers graded by a cut chosen without them are right 49 of 52 times (94.2%).
 # Correction of 2026-11-26: 8 rows of the answer key had carried a proposal other than the one reviewed (see
 # evals/gold/gold.py's note). On the corrected key the model is right 62 of 66 times, 51 of 52 at 0.90 and above, and
-# fuzzy 34 of 35; the rule now picks 0.30 for the model (65 answers, 62 right) and 0.90 for fuzzy. Decision of
+# fuzzy 34 of 35; the rule then picked 0.30 for the model (65 answers, 62 right) and 0.90 for fuzzy. Decision of
 # 2026-11-26: keep 0.90, the stricter cut; the gate checks that the cut in code is never looser than the rule's.
+# Correction of 2026-12-02: 0.30 was the score of the model's one "cannot tell" answer, which no cut accepts (see
+# accepts_without_review). The rule now draws a cut only at the score of an answer it could accept, and picks 0.70:
+# the same 65 answers, 62 right. Nothing was measured between 0.30 and 0.70, so 0.30 promised more than the key shows.
 LLM_ACCEPT_CONFIDENCE = 0.90
 FUZZY_ACCEPT_SCORE = 0.90          # WRatio / 100, the scale the decision record stores
 ACCEPT_WITHOUT_REVIEW = {"llm": LLM_ACCEPT_CONFIDENCE, "fuzzy": FUZZY_ACCEPT_SCORE}

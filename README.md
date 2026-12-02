@@ -82,12 +82,12 @@ flowchart LR
 | What | Result | Evidence |
 |---|---|---|
 | Districts anyone can look up and compare | **783** on today's map; **576** compared over all 22 years and **678** since 2017; a **16,584-row** CSV and an API | [live site](https://women-safety-ml-system-jwlh.vercel.app/), [the data](https://women-safety-ml-system-jwlh.vercel.app/data) |
-| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-11-29.md) |
-| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-11-29.md) |
-| Names the model placed outside the allowed list | **0 of 66** (76 answers: 10 names were asked twice) | [eval report](evals/reports/2026-11-29.md) |
-| Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-11-29.md) |
+| Old place names placed on today's districts | **98.4%** (rule-based matching: 56.6%) | [eval report](evals/reports/2026-12-02.md) |
+| Model answers right, against the answer key | **62 of 66** (94%); **51 of 52** at confidence 0.90 or more | [eval report](evals/reports/2026-12-02.md) |
+| Names the model placed outside the allowed list | **0 of 66** (76 answers: 10 names were asked twice) | [eval report](evals/reports/2026-12-02.md) |
+| Names a person must check, replayed on reviewed names (all four files) | **142 → 55** (−61%), 2 errors let through | [eval report](evals/reports/2026-12-02.md) |
 | Records re-read from the source files | **100 of 100** match (700 of 700 counts) | [records gold set](evals/gold/records.csv) |
-| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-11-29.md) |
+| Records placed on a district | **99.5%** of 17,140 | [eval report](evals/reports/2026-12-02.md) |
 | Watch list: fastest-growing districts, compared with similar-sized ones | **22.5%** right vs 10% by guessing; a one-line rule gets 21.7% | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | Size of next year's change | forecast only a little better than "no change" (off by 22.0 points vs 23.2), so not shown | [model comparison](ml/reports/2026-11-26_bakeoff.md) |
 | LangGraph vs hand-built | same answers (92%); 14 vs 35 lines; +21 packages | [framework report](evals/reports/2026-11-01_frameworks.md) |
@@ -113,9 +113,9 @@ prompts as versioned files in [prompts/](prompts/).
   time?), hallucination counts, escalation rate, tokens, cost and latency ([evals/metrics.py](evals/metrics.py)).
 - **Measured thresholds**: at 0.90 confidence or more the model was right 51 times in 52; below it, 11 in 14. Answers at
   or above the cut may skip human review. A written rule for choosing a cut (the lowest with at least 20 answers, 95% of
-  them right) would accept every answer the model gives; the code uses the stricter 0.90, and the gate fails if the
-  code is ever looser than the rule. The fuzzy-match stage has its own cut (a score of 90: 34 of its 35 answers right);
-  the old-map stage has none, so a person checks every answer it gives.
+  them right) would accept every answer except the one where the model says it cannot tell; the code uses the stricter
+  0.90, and the gate fails if the code is ever looser than the rule. The fuzzy-match stage has its own cut (a score of
+  90: 34 of its 35 answers right); the old-map stage has none, so a person checks every answer it gives.
 - **A regression gate in CI**: on every push, GitHub rebuilds the whole dataset from the committed files and fails if
   coverage, extraction, the precision of each stage that may skip review (never pooled), the thresholds or the prompt
   versions drift ([evals/gate.py](evals/gate.py)).
@@ -201,7 +201,7 @@ eval gate, the API tests, the Docker image as Render builds it, and the frontend
 
 | Report | What it shows |
 |---|---|
-| [evals/reports/2026-11-29.md](evals/reports/2026-11-29.md) | coverage, extraction, precision per step, calibration, the thresholds, hallucination, cost |
+| [evals/reports/2026-12-02.md](evals/reports/2026-12-02.md) | coverage, extraction, precision per step, calibration, the thresholds, hallucination, cost |
 | [ml/reports/2026-11-26_bakeoff.md](ml/reports/2026-11-26_bakeoff.md) | the 11-method model comparison and the watch list's contest |
 | [evals/reports/2026-11-01_frameworks.md](evals/reports/2026-11-01_frameworks.md) | hand-built vs LangGraph vs LangChain, live |
 | [ml/reports/2026-09-13_era_a_baseline.md](ml/reports/2026-09-13_era_a_baseline.md) | the leakage-free baseline |

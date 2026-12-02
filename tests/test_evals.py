@@ -141,9 +141,11 @@ def test_acceptance_picks_the_lowest_cut_that_passes_the_rule_and_checks_itself_
             + [("llm", 0.9, "district", True, "ok"), ("llm", 0.9, "district", False, "w1"), ("llm", 0.9, "rename", False, "w2"),
                ("llm", 0.99, "unknown", False, "dunno")])                     # 'I cannot tell' is never taken, whatever its score
     out = metrics.acceptance(scored(rows), "llm", 0.95)
-    assert [(p["cut"], p["accepted"], p["wrong"], p["to_human"]) for p in out["points"]] == [(0.99, 0, 0, 29), (0.95, 25, 0, 4), (0.9, 28, 2, 1)]
+    # no line at 0.99: a cut is drawn only at the score of an answer it could take; 'dunno' is with the human at every cut
+    assert [(p["cut"], p["accepted"], p["wrong"], p["to_human"]) for p in out["points"]] == [(0.95, 25, 0, 4), (0.9, 28, 2, 1)]
+    assert out["answers"] == 29 and out["cannot_be_accepted"] == 1
     assert out["pick"] == 0.95 and out["same_calls"] and out["accepted"] == 25 and out["wrong_accepted"] == []   # 0.90: 26 of 28
-    assert out["drop_one_runs"] == 29 and out["drop_one_same_calls"] == 27                 # without w1 or w2, 0.90 passes (26 of 27)
+    assert out["drop_one_runs"] == 28 and out["drop_one_same_calls"] == 26                 # 'dunno' is not hidden; without w1 or w2, 0.90 passes (26 of 27)
     assert [(mv["unit"], mv["cut"]) for mv in out["drop_one_moves"]] == [("w1", 0.9), ("w2", 0.9)]
     assert (out["held_out_accepted"], out["held_out_right"]) == (27, 25)                  # w1 and w2 each accepted by a cut chosen without them
     looser = metrics.acceptance(scored(rows), "llm", 0.9)
@@ -156,6 +158,23 @@ def test_acceptance_picks_the_lowest_cut_that_passes_the_rule_and_checks_itself_
     text = "\n".join(run_evals._acceptance_lines({"llm": out, "geometry": few}))
     assert "| 0.95 (in code) | 25 | 0 | 4 | 100.0% |" in text and "| geometry | 7 | 7 | none | none | yes | yes | 0 | 0 |" in text
     assert "without w1 (0.90, wrong) the cut is 0.90" in text and "25 of 27 accepted answers right" in text
+
+
+def test_a_cannot_tell_answer_takes_no_part_in_choosing_or_checking_the_cut():
+    """The shape of the real answer key: every answer the model commits to is good enough to accept, and the one
+    'cannot tell' has the lowest score of all. No cut decides anything about it, so it is not the cut's data."""
+    rows = ([("llm", 0.9, "district", True, f"r{i}") for i in range(24)]
+            + [("llm", 0.7, "district", True, "low1"), ("llm", 0.7, "not_a_district", True, "low2"),
+               ("llm", 0.3, "unknown", False, "dunno")])
+    out = metrics.acceptance(scored(rows), "llm", 0.9)
+    assert out["pick"] == 0.7                                                    # not 0.30: nothing was measured between 0.30 and 0.70
+    assert metrics.pick_cut(metrics._scored(scored(rows), "llm"), "llm") == 0.7  # the rule on its own, handed every answer
+    assert [(p["cut"], p["accepted"], p["to_human"]) for p in out["points"]] == [(0.9, 24, 3), (0.7, 26, 1)]   # 'dunno' stays with the human
+    assert (out["answers"], out["cannot_be_accepted"]) == (27, 1)
+    assert (out["drop_one_runs"], out["drop_one_same_calls"]) == (26, 26)        # hidden in turn: only the 26 a cut could take
+    assert (out["held_out_accepted"], out["held_out_right"]) == (26, 26) and out["not_looser"] and not out["same_calls"]
+    text = "\n".join(run_evals._acceptance_lines({"llm": out}))
+    assert "cannot tell, which no cut accepts: llm 1." in text and "in 26 of 26 runs" in text
 
 
 def test_escalation_counts_what_went_to_a_human_and_what_the_cuts_would_take(tmp_path):

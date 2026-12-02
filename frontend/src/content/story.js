@@ -1,6 +1,6 @@
 // Every number the "How it was built" page quotes, in one place. tests/test_export_app.py checks each one against the
 // report it comes from, so the page cannot drift from the evidence.
-const EVAL = "evals/reports/2026-11-29.md";
+const EVAL = "evals/reports/2026-12-02.md";
 
 export const RESULTS = [
   { value: "98.4%", what: "of 989 messy old place names placed on today's districts", vs: "rule-based matching: 56.6%", report: EVAL },
